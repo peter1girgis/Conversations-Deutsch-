@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تعلم الألمانية A1</title>
+<meta name="claude:search" content="An interactive German A1 learning app with dialogue scenes, Arabic translations, word tap-inspector, a 3D theatre with animated characters and role play, and spaced-repetition exercises. Dark glassmorphism UI, RTL Arabic support, progress saved locally. Resembles a language-learning chat simulator like Duolingo stories.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1220;--panel:#171b2e;--panel2:#1f2440;--text:#eef0ff;--muted:#9aa0c3;
+  --der:#38bdf8;--die:#fb7185;--das:#34d399;--accent:#8b5cf6;--good:#34d399;--bad:#fb7185;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);min-height:100vh}
+[dir="rtl"], .ar{font-family:'Cairo',sans-serif}
+.de{direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:18px;margin:0}
+.progressbar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:6px}
+.progressbar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--das));transition:width .4s}
+.card{background:var(--panel);border:1px solid #2a2f52;border-radius:16px;padding:16px;margin-bottom:14px}
+.dialoguelist .card{cursor:pointer;display:flex;gap:12px;align-items:center;transition:transform .15s}
+.dialoguelist .card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.emoji{font-size:28px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--muted)}
+.gender-der{color:var(--der)} .gender-die{color:var(--die)} .gender-das{color:var(--das)}
+.vocab-card{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.recycled{font-size:10px;background:#3b2f63;color:#d8b4fe;padding:2px 6px;border-radius:99px;margin-inline-start:6px}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px}
+.btn.secondary{background:var(--panel2);color:var(--text)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chat-bubble{max-width:82%;padding:10px 14px;border-radius:14px;margin-bottom:10px;position:relative}
+.chat-bubble.left{background:var(--panel2);margin-inline-end:auto;border-bottom-left-radius:4px}
+.chat-bubble.right{background:#2d2560;margin-inline-start:auto;border-bottom-right-radius:4px}
+.chat-row{display:flex;gap:8px;align-items:flex-end}
+.chat-row.right{flex-direction:row-reverse}
+.word{cursor:pointer;border-bottom:1px dashed #5a5f8f;padding:0 1px}
+.word:hover{background:#2a2f55;border-radius:4px}
+.tooltip{position:fixed;background:#0b0d1a;border:1px solid var(--accent);border-radius:10px;padding:8px 10px;font-size:13px;z-index:50;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toggles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.toggle{font-size:12px;padding:6px 10px;border-radius:99px;background:var(--panel2);cursor:pointer;color:var(--muted)}
+.toggle.active{background:var(--accent);color:#fff}
+.hidden{display:none!important}
+.chip{background:var(--panel2);border:1px solid #3a3f6a;border-radius:10px;padding:8px 12px;cursor:pointer;font-family:'Plus Jakarta Sans',system-ui,sans-serif;direction:ltr}
+.chip.used{opacity:.3;pointer-events:none}
+.slot{min-height:44px;border:2px dashed #3a3f6a;border-radius:10px;padding:8px;display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.option-btn{display:block;width:100%;text-align:start;background:var(--panel2);border:1px solid #3a3f6a;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;color:var(--text)}
+.option-btn.correct{background:#1d3b2c;border-color:var(--good)}
+.option-btn.wrong{background:#3b1d24;border-color:var(--bad)}
+.feedback{font-size:13px;margin-top:6px;padding:8px;border-radius:8px}
+.feedback.good{background:#14241b;color:var(--good)}
+.feedback.bad{background:#2a151a;color:var(--bad)}
+.topbar-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px}
+.grammar-formula{font-family:monospace;background:var(--panel2);padding:8px;border-radius:8px;margin:8px 0;direction:ltr;text-align:left}
+.section-title{font-size:13px;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.chip.verb{border-color:var(--accent)}
+.chip small{font-size:10px;color:#c4b5fd;margin-inline-start:6px}
+.chip.ok{background:#1d3b2c;border-color:var(--good)} .chip.bad{background:#3b1d24;border-color:var(--bad)}
+.slot:empty::before{content:"اضغط على الكلمات لترتيب جملتك";color:var(--muted);font-size:13px;font-family:'Cairo',sans-serif}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+.sheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:720px;background:var(--panel);border-top:2px solid var(--accent);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:60}
+.chat-row{animation:pop .25s ease} @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.spk{background:none;border:0;cursor:pointer;padding:2px 4px;font-size:14px}
+#q{width:100%;padding:12px;margin-bottom:12px;border-radius:12px;border:1px solid #3a3f6a;background:var(--panel2);color:var(--text);font-size:16px}
+header{top:env(safe-area-inset-top,0px)!important}
+.map{position:relative;direction:ltr;margin-top:8px}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stop{position:absolute;transform:translate(-50%,-50%);width:var(--s);height:var(--s);cursor:pointer;z-index:2}
+.orb{width:100%;height:100%;border-radius:50%;background:var(--panel2);border:3px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*.45);box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .15s}
+.stop:hover .orb{transform:scale(1.08)}
+.stop.rv .orb{border-style:dashed}
+.stop.done .orb{background:#1d3b2c}
+.stop.cur .orb{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(139,92,246,.7)}100%{box-shadow:0 0 0 16px rgba(139,92,246,0)}}
+.ck{position:absolute;top:-4px;right:-4px;background:var(--good);color:#06281a;border-radius:50%;width:22px;height:22px;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.rvb{position:absolute;bottom:-6px;left:-6px;font-size:14px;background:var(--bg);border-radius:50%;padding:2px}
+.slabel{position:absolute;transform:translateY(-50%);cursor:pointer;z-index:2}
+.flag{position:absolute;left:50%;transform:translate(-50%,-50%);background:var(--panel2);border:1px solid #3a3f6a;border-radius:99px;padding:6px 14px;font-size:13px;white-space:nowrap;z-index:2}
+.chip[data-src]{touch-action:none;user-select:none;-webkit-user-select:none}
+.ghost{position:fixed;pointer-events:none;z-index:99;background:var(--accent);color:#fff}
+.stop.lock .orb{opacity:.45;filter:grayscale(1)}.stop.lock,.slabel.lock{cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+const DIALOGUES_DATA = [
+{
+  id:"d1", level:"A1.1", order:1, difficulty:1, estimatedMinutes:4,
+  title:{de:"Hallo und Tschüss", ar:"مرحباً ووداعاً", en:"Hello and Goodbye"},
+  situationSummary:{de:"Zwei Freunde treffen sich morgens.", ar:"صديقان يلتقيان صباحاً."},
+  setting:{location:"Straße", mood:"friendly", emoji:"👋", themeColor:"#38bdf8"},
+  characters:[
+    {id:"anna", name:"Anna", role_ar:"صديقة", avatarEmoji:"👩"},
+    {id:"ben", name:"Ben", role_ar:"صديق", avatarEmoji:"🧑"}
+  ],
+  focusVocabulary:[
+    {word:"Hallo", article:null, plural:null, transliteration_ar:"هالو", meaning_ar:"مرحباً", partOfSpeech:"interjection", genderColorClass:"", example_de:"Hallo, Anna!", example_ar:"مرحباً يا آنا!", isRecycledFromPrevious:false},
+    {word:"Guten Morgen", article:null, plural:null, transliteration_ar:"غوتن مورغن", meaning_ar:"صباح الخير", partOfSpeech:"phrase", genderColorClass:"", example_de:"Guten Morgen, Ben!", example_ar:"صباح الخير يا بن!", isRecycledFromPrevious:false},
+    {word:"Wie geht's?", article:null, plural:null, transliteration_ar:"في غيتس", meaning_ar:"كيف حالك؟", partOfSpeech:"phrase", genderColorClass:"", example_de:"Hallo, wie geht's?", example_ar:"مرحباً، كيف حالك؟", isRecycledFromPrevious:false},
+    {word:"Tschüss", article:null, plural:null, transliteration_ar:"تشوس", meaning_ar:"وداعاً", partOfSpeech:"interjection", genderColorClass:"", example_de:"Tschüss, bis morgen!", example_ar:"وداعاً، إلى الغد!", isRecycledFromPrevious:false}
+  ],
+  grammarSpotlight:[
+    {ruleId:"greet1", title_ar:"التحية في الألمانية", title_de:"Begrüßung", explanation_ar:"نستخدم Hallo في أي وقت، و Guten Morgen في الصباح فقط.", formula:"Hallo / Guten Morgen + اسم", examples:[{de:"Guten Morgen, Anna!", ar:"صباح الخير يا آنا!", highlightWord:"Guten Morgen"}]}
+  ],
+  lines:[
+    {lineId:"l1", speakerId:"anna", text_de:"Hallo Ben!", text_ar:"مرحباً بن!", literalTranslation_ar:"مرحباً بن", transliteration_ar:"هالو بن", grammarNote_ar:"تحية بسيطة", keyWordsInLine:["Hallo"]},
+    {lineId:"l2", speakerId:"ben", text_de:"Guten Morgen, Anna! Wie geht's?", text_ar:"صباح الخير يا آنا! كيف حالك؟", literalTranslation_ar:"صباح الخير آنا كيف يذهب", transliteration_ar:"غوتن مورغن آنا، في غيتس", grammarNote_ar:"سؤال عن الحال", keyWordsInLine:["Guten Morgen","Wie geht's?"]},
+    {lineId:"l3", speakerId:"anna", text_de:"Gut, danke! Und dir?", text_ar:"بخير، شكراً! وأنت؟", literalTranslation_ar:"جيد شكراً وأنت", transliteration_ar:"غوت دانكه، أوند دير", grammarNote_ar:"رد مهذب", keyWordsInLine:["danke"]},
+    {lineId:"l4", speakerId:"ben", text_de:"Auch gut. Tschüss!", text_ar:"بخير أيضاً. وداعاً!", literalTranslation_ar:"أيضاً جيد وداعاً", transliteration_ar:"آوخ غوت، تشوس", grammarNote_ar:"وداع", keyWordsInLine:["Tschüss"]}
+  ],
+  culturalOrPronunciationTip:{title_ar:"نصيحة ثقافية", content_ar:"الألمان يميزون بدقة بين Guten Morgen (صباحاً) و Guten Tag (ظهراً) و Guten Abend (مساءً)."},
+},
+{
+  id:"d2", level:"A1.1", order:2, difficulty:1, estimatedMinutes:5,
+  title:{de:"Ich heiße...", ar:"اسمي...", en:"Introducing Yourself"},
+  situationSummary:{de:"Zwei Studenten lernen sich kennen.", ar:"طالبان يتعرفان على بعضهما."},
+  setting:{location:"Universität", mood:"curious", emoji:"🎓", themeColor:"#34d399"},
+  characters:[
+    {id:"sara", name:"Sara", role_ar:"طالبة", avatarEmoji:"👩‍🎓"},
+    {id:"tom", name:"Tom", role_ar:"طالب", avatarEmoji:"🧑‍🎓"}
+  ],
+  focusVocabulary:[
+    {word:"Hallo", article:null, plural:null, transliteration_ar:"هالو", meaning_ar:"مرحباً", partOfSpeech:"interjection", genderColorClass:"", example_de:"Hallo!", example_ar:"مرحباً!", isRecycledFromPrevious:true},
+    {word:"heißen", article:null, plural:null, transliteration_ar:"هايسن", meaning_ar:"يُسمّى / اسمه", partOfSpeech:"verb", genderColorClass:"", example_de:"Ich heiße Tom.", example_ar:"اسمي توم.", isRecycledFromPrevious:false},
+    {word:"kommen", article:null, plural:null, transliteration_ar:"كومن", meaning_ar:"يأتي / يأتي من", partOfSpeech:"verb", genderColorClass:"", example_de:"Ich komme aus Syrien.", example_ar:"أنا من سوريا.", isRecycledFromPrevious:false},
+    {word:"Woher", article:null, plural:null, transliteration_ar:"فوهير", meaning_ar:"من أين", partOfSpeech:"adverb", genderColorClass:"", example_de:"Woher kommst du?", example_ar:"من أين أنت؟", isRecycledFromPrevious:false},
+    {word:"sein", article:null, plural:null, transliteration_ar:"زاين", meaning_ar:"يكون (الفعل كان/يكون)", partOfSpeech:"verb", genderColorClass:"", example_de:"Ich bin Sara.", example_ar:"أنا سارة.", isRecycledFromPrevious:false},
+    {word:"Tschüss", article:null, plural:null, transliteration_ar:"تشوس", meaning_ar:"وداعاً", partOfSpeech:"interjection", genderColorClass:"", example_de:"Tschüss!", example_ar:"وداعاً!", isRecycledFromPrevious:true}
+  ],
+  grammarSpotlight:[
+    {ruleId:"verb_heissen", title_ar:"تصريف heißen و kommen", title_de:"Verbkonjugation", explanation_ar:"ich heiße / du heißt — ich komme / du kommst", formula:"ich heiße / komme — du heißt / kommst", examples:[{de:"Ich heiße Sara, ich komme aus Ägypten.", ar:"اسمي سارة، أنا من مصر.", highlightWord:"heiße"}]}
+  ],
+  lines:[
+    {lineId:"l1", speakerId:"sara", text_de:"Hallo! Ich heiße Sara.", text_ar:"مرحباً! اسمي سارة.", literalTranslation_ar:"مرحباً أنا أُسمى سارة", transliteration_ar:"هالو، إيش هايسه سارة", grammarNote_ar:"تقديم الاسم", keyWordsInLine:["Hallo","heiße"]},
+    {lineId:"l2", speakerId:"tom", text_de:"Hallo Sara! Ich heiße Tom.", text_ar:"مرحباً سارة! اسمي توم.", literalTranslation_ar:"مرحباً سارة أنا أُسمى توم", transliteration_ar:"هالو سارة، إيش هايسه توم", grammarNote_ar:"تقديم الاسم", keyWordsInLine:["heiße"]},
+    {lineId:"l3", speakerId:"sara", text_de:"Woher kommst du, Tom?", text_ar:"من أين أنت يا توم؟", literalTranslation_ar:"من أين تأتي أنت توم", transliteration_ar:"فوهير كومست دو توم", grammarNote_ar:"سؤال بـ Woher", keyWordsInLine:["Woher","kommst"]},
+    {lineId:"l4", speakerId:"tom", text_de:"Ich komme aus Deutschland. Und du?", text_ar:"أنا من ألمانيا. وأنت؟", literalTranslation_ar:"أنا أأتي من ألمانيا وأنت", transliteration_ar:"إيش كومه آوس دويتشلاند", grammarNote_ar:"الإجابة بـ aus", keyWordsInLine:["komme","aus"]},
+    {lineId:"l5", speakerId:"sara", text_de:"Ich komme aus Ägypten.", text_ar:"أنا من مصر.", literalTranslation_ar:"أنا أأتي من مصر", transliteration_ar:"إيش كومه آوس إيجيبتن", grammarNote_ar:"الجواب", keyWordsInLine:["komme"]},
+    {lineId:"l6", speakerId:"tom", text_de:"Schön! Tschüss, Sara!", text_ar:"جميل! وداعاً سارة!", literalTranslation_ar:"جميل وداعاً سارة", transliteration_ar:"شون، تشوس سارة", grammarNote_ar:"وداع", keyWordsInLine:["Tschüss"]}
+  ],
+  culturalOrPronunciationTip:{title_ar:"نصيحة نطق", content_ar:"حرف ß يُنطق مثل s مشددة. كلمة heißen تُنطق هايسن."},
+},
+{
+  id:"d3", level:"A1.1", order:3, difficulty:2, estimatedMinutes:6,
+  title:{de:"Im Café", ar:"في المقهى", en:"Ordering at a Café"},
+  situationSummary:{de:"Ein Gast bestellt im Café.", ar:"زبون يطلب في المقهى."},
+  setting:{location:"Café", mood:"cozy", emoji:"☕", themeColor:"#fb7185"},
+  characters:[
+    {id:"kellner", name:"Kellner", role_ar:"نادل", avatarEmoji:"🧑‍🍳"},
+    {id:"gast", name:"Lina", role_ar:"زبونة", avatarEmoji:"👩"}
+  ],
+  focusVocabulary:[
+    {word:"Kaffee", article:"der", plural:"die Kaffees", transliteration_ar:"كافيه", meaning_ar:"القهوة", partOfSpeech:"noun", genderColorClass:"gender-der", example_de:"Ich möchte einen Kaffee.", example_ar:"أريد قهوة.", isRecycledFromPrevious:false},
+    {word:"Wasser", article:"das", plural:"die Wasser", transliteration_ar:"فاسر", meaning_ar:"الماء", partOfSpeech:"noun", genderColorClass:"gender-das", example_de:"Ein Wasser, bitte.", example_ar:"ماء من فضلك.", isRecycledFromPrevious:false},
+    {word:"Rechnung", article:"die", plural:"die Rechnungen", transliteration_ar:"ريشنونغ", meaning_ar:"الفاتورة", partOfSpeech:"noun", genderColorClass:"gender-die", example_de:"Die Rechnung, bitte.", example_ar:"الفاتورة من فضلك.", isRecycledFromPrevious:false},
+    {word:"möchten", article:null, plural:null, transliteration_ar:"موختن", meaning_ar:"يريد/تريد (بأدب)", partOfSpeech:"verb", genderColorClass:"", example_de:"Ich möchte einen Tee.", example_ar:"أريد شاياً.", isRecycledFromPrevious:false},
+    {word:"kosten", article:null, plural:null, transliteration_ar:"كوستن", meaning_ar:"يكلّف", partOfSpeech:"verb", genderColorClass:"", example_de:"Was kostet das?", example_ar:"كم تكلفة هذا؟", isRecycledFromPrevious:false},
+    {word:"Hallo", article:null, plural:null, transliteration_ar:"هالو", meaning_ar:"مرحباً", partOfSpeech:"interjection", genderColorClass:"", example_de:"Hallo!", example_ar:"مرحباً!", isRecycledFromPrevious:true},
+    {word:"Tschüss", article:null, plural:null, transliteration_ar:"تشوس", meaning_ar:"وداعاً", partOfSpeech:"interjection", genderColorClass:"", example_de:"Tschüss!", example_ar:"وداعاً!", isRecycledFromPrevious:true}
+  ],
+  grammarSpotlight:[
+    {ruleId:"akk_indef", title_ar:"حالة النصب (Akkusativ) مع الأداة غير المعرّفة", title_de:"Akkusativ: einen/eine/ein", explanation_ar:"der → einen، die → eine، das → ein عند استخدامها كمفعول به.", formula:"der→einen / die→eine / das→ein", examples:[{de:"Ich möchte einen Kaffee.", ar:"أريد قهوة.", highlightWord:"einen"}]}
+  ],
+  lines:[
+    {lineId:"l1", speakerId:"kellner", text_de:"Hallo! Was möchten Sie?", text_ar:"مرحباً! ماذا تريدين؟", literalTranslation_ar:"مرحباً ماذا تريدون أنتم", transliteration_ar:"هالو، فاس موختن زي", grammarNote_ar:"سؤال مهذب بصيغة Sie", keyWordsInLine:["Hallo","möchten"]},
+    {lineId:"l2", speakerId:"gast", text_de:"Ich möchte einen Kaffee, bitte.", text_ar:"أريد قهوة من فضلك.", literalTranslation_ar:"أنا أريد قهوة واحدة من فضلك", transliteration_ar:"إيش موخته آينن كافيه بيته", grammarNote_ar:"Akkusativ: einen Kaffee", keyWordsInLine:["möchte","Kaffee"]},
+    {lineId:"l3", speakerId:"kellner", text_de:"Und etwas trinken? Ein Wasser?", text_ar:"وشيء للشرب؟ ماء؟", literalTranslation_ar:"وشيء تشرب ماء واحد", transliteration_ar:"أوند إتفاس ترينكن، آين فاسر", grammarNote_ar:"das Wasser → ein Wasser", keyWordsInLine:["Wasser"]},
+    {lineId:"l4", speakerId:"gast", text_de:"Ja, ein Wasser bitte. Was kostet das?", text_ar:"نعم، ماء من فضلك. كم تكلفة هذا؟", literalTranslation_ar:"نعم ماء واحد من فضلك ماذا يكلف ذلك", transliteration_ar:"يا، آين فاسر بيته، فاس كوستت داس", grammarNote_ar:"سؤال عن السعر", keyWordsInLine:["kostet"]},
+    {lineId:"l5", speakerId:"kellner", text_de:"Das kostet fünf Euro.", text_ar:"تكلفة هذا خمسة يورو.", literalTranslation_ar:"هذا يكلف خمسة يورو", transliteration_ar:"داس كوستت فونف أويرو", grammarNote_ar:"الجواب بالسعر", keyWordsInLine:["kostet"]},
+    {lineId:"l6", speakerId:"gast", text_de:"Danke! Die Rechnung, bitte.", text_ar:"شكراً! الفاتورة من فضلك.", literalTranslation_ar:"شكراً الفاتورة من فضلك", transliteration_ar:"دانكه، دي ريشنونغ بيته", grammarNote_ar:"طلب الفاتورة", keyWordsInLine:["Rechnung"]},
+    {lineId:"l7", speakerId:"kellner", text_de:"Gern! Tschüss!", text_ar:"بكل سرور! وداعاً!", literalTranslation_ar:"بسرور وداعاً", transliteration_ar:"غيرن، تشوس", grammarNote_ar:"وداع مهذب", keyWordsInLine:["Tschüss"]}
+  ],
+  culturalOrPronunciationTip:{title_ar:"نصيحة ثقافية", content_ar:"في ألمانيا، غالباً تُدفع الفاتورة والبقشيش يُعطى مباشرة للنادل نقداً، وليس على الطاولة."},
+},
+{
+  id:"d4", level:"A1.1", order:4, difficulty:2, estimatedMinutes:7,
+  title:{de:"Alter und Telefonnummer", ar:"العمر ورقم الهاتف", en:"Age & Phone Number"},
+  situationSummary:{de:"Zwei neue Nachbarn sprechen über Alter und Nummern.", ar:"جاران جديدان يتحدثان عن العمر والأرقام."},
+  setting:{location:"Wohnzimmer", mood:"neugierig", emoji:"🔢", themeColor:"#8b5cf6"},
+  characters:[{id:"frau_klein",name:"Frau Klein",role_ar:"جارة",avatarEmoji:"👵"},{id:"jonas",name:"Jonas",role_ar:"جار جديد",avatarEmoji:"🧑"}],
+  focusVocabulary:[
+    {word:"Hallo",article:null,plural:null,transliteration_ar:"هالو",meaning_ar:"مرحباً",partOfSpeech:"interjection",genderColorClass:"",example_de:"Hallo!",example_ar:"مرحباً!",isRecycledFromPrevious:true},
+    {word:"heißen",article:null,plural:null,transliteration_ar:"هايسن",meaning_ar:"يُسمّى",partOfSpeech:"verb",genderColorClass:"",example_de:"Ich heiße Jonas.",example_ar:"اسمي يوناس.",isRecycledFromPrevious:true},
+    {word:"alt",article:null,plural:null,transliteration_ar:"ألت",meaning_ar:"عمره / كبير",partOfSpeech:"adjective",genderColorClass:"",example_de:"Wie alt bist du?",example_ar:"كم عمرك؟",isRecycledFromPrevious:false},
+    {word:"haben",article:null,plural:null,transliteration_ar:"هابن",meaning_ar:"يملك",partOfSpeech:"verb",genderColorClass:"",example_de:"Ich habe eine Telefonnummer.",example_ar:"لدي رقم هاتف.",isRecycledFromPrevious:false},
+    {word:"Telefonnummer",article:"die",plural:"die Telefonnummern",transliteration_ar:"تيليفون نومر",meaning_ar:"رقم الهاتف",partOfSpeech:"noun",genderColorClass:"gender-die",example_de:"Meine Telefonnummer ist...",example_ar:"رقم هاتفي هو...",isRecycledFromPrevious:false},
+    {word:"Jahre alt",article:null,plural:null,transliteration_ar:"ياره ألت",meaning_ar:"سنة من العمر",partOfSpeech:"phrase",genderColorClass:"",example_de:"Ich bin dreißig Jahre alt.",example_ar:"عمري ثلاثون سنة.",isRecycledFromPrevious:false},
+    {word:"Tschüss",article:null,plural:null,transliteration_ar:"تشوس",meaning_ar:"وداعاً",partOfSpeech:"interjection",genderColorClass:"",example_de:"Tschüss!",example_ar:"وداعاً!",isRecycledFromPrevious:true}
+  ],
+  grammarSpotlight:[{ruleId:"haben_sein",title_ar:"الفرق بين haben و sein",title_de:"haben vs. sein",explanation_ar:"نستخدم sein مع العمر (Ich bin 20 Jahre alt) و haben مع الملكية (Ich habe eine Nummer).",formula:"ich bin / du bist — ich habe / du hast",examples:[{de:"Ich bin 25 Jahre alt.",ar:"عمري 25 سنة.",highlightWord:"bin"}]}],
+  lines:[
+    {lineId:"l1",speakerId:"frau_klein",text_de:"Hallo! Wie heißen Sie?",text_ar:"مرحباً! ما اسمك؟",literalTranslation_ar:"مرحباً كيف تُسمون أنتم",transliteration_ar:"هالو، في هايسن زي",grammarNote_ar:"سؤال رسمي بصيغة Sie",keyWordsInLine:["Hallo","heißen"]},
+    {lineId:"l2",speakerId:"jonas",text_de:"Ich heiße Jonas. Wie alt sind Sie?",text_ar:"اسمي يوناس. كم عمرك؟",literalTranslation_ar:"أنا أُسمى يوناس كم عمر أنتم",transliteration_ar:"إيش هايسه يوناس، في ألت زيند زي",grammarNote_ar:"سؤال بـ wie alt",keyWordsInLine:["heiße","alt"]},
+    {lineId:"l3",speakerId:"frau_klein",text_de:"Ich bin siebzig Jahre alt. Und du?",text_ar:"عمري سبعون سنة. وأنت؟",literalTranslation_ar:"أنا سبعون سنة عمر وأنت",transliteration_ar:"إيش بين زيبتسيش ياره ألت",grammarNote_ar:"الجواب بـ sein",keyWordsInLine:["Jahre alt"]},
+    {lineId:"l4",speakerId:"jonas",text_de:"Ich bin dreißig Jahre alt.",text_ar:"عمري ثلاثون سنة.",literalTranslation_ar:"أنا ثلاثون سنة عمر",transliteration_ar:"إيش بين درايسيش ياره ألت",grammarNote_ar:"الجواب",keyWordsInLine:["Jahre alt"]},
+    {lineId:"l5",speakerId:"frau_klein",text_de:"Haben Sie eine Telefonnummer?",text_ar:"هل لديك رقم هاتف؟",literalTranslation_ar:"تملكون أنتم رقم هاتف",transliteration_ar:"هابن زي آينه تيليفون نومر",grammarNote_ar:"سؤال بـ haben",keyWordsInLine:["Haben","Telefonnummer"]},
+    {lineId:"l6",speakerId:"jonas",text_de:"Ja, ich habe eine Telefonnummer.",text_ar:"نعم، لدي رقم هاتف.",literalTranslation_ar:"نعم أنا أملك رقم هاتف",transliteration_ar:"يا، إيش هابه آينه تيليفون نومر",grammarNote_ar:"الجواب بـ haben",keyWordsInLine:["habe"]},
+    {lineId:"l7",speakerId:"frau_klein",text_de:"Toll! Tschüss, Jonas!",text_ar:"رائع! وداعاً يوناس!",literalTranslation_ar:"رائع وداعاً يوناس",transliteration_ar:"تول، تشوس يوناس",grammarNote_ar:"وداع",keyWordsInLine:["Tschüss"]},
+    {lineId:"l8",speakerId:"jonas",text_de:"Tschüss, Frau Klein!",text_ar:"وداعاً سيدة كلاين!",literalTranslation_ar:"وداعاً سيدة كلاين",transliteration_ar:"تشوس فراو كلاين",grammarNote_ar:"وداع مهذب",keyWordsInLine:["Tschüss"]}
+  ],
+  culturalOrPronunciationTip:{title_ar:"نصيحة ثقافية",content_ar:"الألمان يستخدمون Sie للتحدث باحترام مع الغرباء أو كبار السن، و du مع الأصدقاء والأطفال."},
+},
+{
+  id:"d5", level:"A1.2", order:5, difficulty:3, estimatedMinutes:8,
+  title:{de:"Wegbeschreibung", ar:"السؤال عن الاتجاهات", en:"Asking for Directions"},
+  situationSummary:{de:"Ein Tourist fragt nach dem Weg zum Bahnhof.", ar:"سائح يسأل عن الطريق إلى المحطة."},
+  setting:{location:"Stadtzentrum", mood:"hilfsbereit", emoji:"🧭", themeColor:"#38bdf8"},
+  characters:[{id:"tourist",name:"Mark",role_ar:"سائح",avatarEmoji:"🧳"},{id:"frau",name:"Frau Weber",role_ar:"سيدة محلية",avatarEmoji:"👩"}],
+  focusVocabulary:[
+    {word:"Entschuldigung",article:null,plural:null,transliteration_ar:"إنتشولديغونغ",meaning_ar:"عفواً / آسف",partOfSpeech:"interjection",genderColorClass:"",example_de:"Entschuldigung, wo ist der Bahnhof?",example_ar:"عفواً، أين المحطة؟",isRecycledFromPrevious:false},
+    {word:"Bahnhof",article:"der",plural:"die Bahnhöfe",transliteration_ar:"بانهوف",meaning_ar:"محطة القطار",partOfSpeech:"noun",genderColorClass:"gender-der",example_de:"Der Bahnhof ist dort.",example_ar:"المحطة هناك.",isRecycledFromPrevious:false},
+    {word:"Apotheke",article:"die",plural:"die Apotheken",transliteration_ar:"أبوتيكه",meaning_ar:"الصيدلية",partOfSpeech:"noun",genderColorClass:"gender-die",example_de:"Die Apotheke ist links.",example_ar:"الصيدلية على اليسار.",isRecycledFromPrevious:false},
+    {word:"links",article:null,plural:null,transliteration_ar:"لينكس",meaning_ar:"يسار",partOfSpeech:"adverb",genderColorClass:"",example_de:"Gehen Sie links.",example_ar:"اذهب يساراً.",isRecycledFromPrevious:false},
+    {word:"rechts",article:null,plural:null,transliteration_ar:"ريشتس",meaning_ar:"يمين",partOfSpeech:"adverb",genderColorClass:"",example_de:"Dann rechts.",example_ar:"ثم يميناً.",isRecycledFromPrevious:false},
+    {word:"geradeaus",article:null,plural:null,transliteration_ar:"غيراده آوس",meaning_ar:"إلى الأمام مباشرة",partOfSpeech:"adverb",genderColorClass:"",example_de:"Gehen Sie geradeaus.",example_ar:"اذهب مباشرة.",isRecycledFromPrevious:false},
+    {word:"Wasser",article:"das",plural:"die Wasser",transliteration_ar:"فاسر",meaning_ar:"الماء",partOfSpeech:"noun",genderColorClass:"gender-das",example_de:"Ein Wasser, bitte.",example_ar:"ماء من فضلك.",isRecycledFromPrevious:true},
+    {word:"Tschüss",article:null,plural:null,transliteration_ar:"تشوس",meaning_ar:"وداعاً",partOfSpeech:"interjection",genderColorClass:"",example_de:"Tschüss!",example_ar:"وداعاً!",isRecycledFromPrevious:true}
+  ],
+  grammarSpotlight:[{ruleId:"imperativ_sie",title_ar:"صيغة الأمر مع Sie",title_de:"Imperativ (Sie-Form)",explanation_ar:"لإعطاء توجيهات بأدب: الفعل + Sie في البداية. Gehen Sie geradeaus!",formula:"Verb + Sie + ...",examples:[{de:"Gehen Sie links!",ar:"اذهب يساراً!",highlightWord:"Gehen Sie"}]}],
+  lines:[
+    {lineId:"l1",speakerId:"tourist",text_de:"Entschuldigung, wo ist der Bahnhof?",text_ar:"عفواً، أين المحطة؟",literalTranslation_ar:"عفواً أين هي المحطة",transliteration_ar:"إنتشولديغونغ، فو إيست دير بانهوف",grammarNote_ar:"سؤال بـ wo ist",keyWordsInLine:["Entschuldigung","Bahnhof"]},
+    {lineId:"l2",speakerId:"frau",text_de:"Gehen Sie geradeaus, dann links.",text_ar:"اذهب مباشرة، ثم يساراً.",literalTranslation_ar:"اذهبوا مباشرة ثم يساراً",transliteration_ar:"غيين زي غيراده آوس، دان لينكس",grammarNote_ar:"صيغة الأمر",keyWordsInLine:["geradeaus","links"]},
+    {lineId:"l3",speakerId:"tourist",text_de:"Links, und dann?",text_ar:"يساراً، ثم ماذا؟",literalTranslation_ar:"يساراً وثم ماذا",transliteration_ar:"لينكس، أوند دان",grammarNote_ar:"سؤال متابعة",keyWordsInLine:["links"]},
+    {lineId:"l4",speakerId:"frau",text_de:"Dann rechts. Der Bahnhof ist neben der Apotheke.",text_ar:"ثم يميناً. المحطة بجانب الصيدلية.",literalTranslation_ar:"ثم يميناً المحطة بجانب الصيدلية",transliteration_ar:"دان ريشتس، دير بانهوف إيست نيبن دير أبوتيكه",grammarNote_ar:"تحديد المكان",keyWordsInLine:["rechts","Apotheke"]},
+    {lineId:"l5",speakerId:"tourist",text_de:"Danke! Gibt es dort auch Wasser zu kaufen?",text_ar:"شكراً! هل يوجد هناك ماء للشراء أيضاً؟",literalTranslation_ar:"شكراً يوجد هناك أيضاً ماء للشراء",transliteration_ar:"دانكه، غيبت إس دورت آوخ فاسر تسو كاوفن",grammarNote_ar:"سؤال بـ gibt es",keyWordsInLine:["Wasser"]},
+    {lineId:"l6",speakerId:"frau",text_de:"Ja, im Bahnhof. Tschüss!",text_ar:"نعم، داخل المحطة. وداعاً!",literalTranslation_ar:"نعم في المحطة وداعاً",transliteration_ar:"يا، إيم بانهوف، تشوس",grammarNote_ar:"جواب وختام",keyWordsInLine:["Bahnhof","Tschüss"]}
+  ],
+  culturalOrPronunciationTip:{title_ar:"نصيحة نطق",content_ar:"حرف r في الألمانية يُنطق من الحلق بشكل خفيف، مثل في Bahnhof وrechts."},
+},
+{
+  id:"d6", level:"A1.2", order:6, difficulty:3, estimatedMinutes:9,
+  title:{de:"Im Supermarkt", ar:"في السوبرماركت", en:"Supermarket Shopping"},
+  situationSummary:{de:"Ein Kunde kauft Lebensmittel ein.", ar:"زبون يتسوق للطعام."},
+  setting:{location:"Supermarkt", mood:"geschäftig", emoji:"🛒", themeColor:"#34d399"},
+  characters:[{id:"verkaeufer",name:"Verkäufer",role_ar:"بائع",avatarEmoji:"🧑‍💼"},{id:"frau_ahmed",name:"Frau Ahmed",role_ar:"زبونة",avatarEmoji:"👩"}],
+  focusVocabulary:[
+    {word:"brauchen",article:null,plural:null,transliteration_ar:"براوخن",meaning_ar:"يحتاج",partOfSpeech:"verb",genderColorClass:"",example_de:"Ich brauche Brot.",example_ar:"أحتاج خبزاً.",isRecycledFromPrevious:false},
+    {word:"Brot",article:"das",plural:"die Brote",transliteration_ar:"بروت",meaning_ar:"الخبز",partOfSpeech:"noun",genderColorClass:"gender-das",example_de:"Das Brot ist frisch.",example_ar:"الخبز طازج.",isRecycledFromPrevious:false},
+    {word:"Äpfel",article:"die",plural:"die Äpfel",transliteration_ar:"إيبفل",meaning_ar:"التفاح (جمع)",partOfSpeech:"noun",genderColorClass:"gender-die",example_de:"Ich möchte Äpfel.",example_ar:"أريد تفاحاً.",isRecycledFromPrevious:false},
+    {word:"wie viel",article:null,plural:null,transliteration_ar:"في فيل",meaning_ar:"كم",partOfSpeech:"phrase",genderColorClass:"",example_de:"Wie viel kostet das?",example_ar:"كم ثمن هذا؟",isRecycledFromPrevious:false},
+    {word:"zu teuer",article:null,plural:null,transliteration_ar:"تسو تويير",meaning_ar:"غالٍ جداً",partOfSpeech:"phrase",genderColorClass:"",example_de:"Das ist zu teuer.",example_ar:"هذا غالٍ جداً.",isRecycledFromPrevious:false},
+    {word:"Haben Sie...?",article:null,plural:null,transliteration_ar:"هابن زي",meaning_ar:"هل لديكم...؟",partOfSpeech:"phrase",genderColorClass:"",example_de:"Haben Sie Milch?",example_ar:"هل لديكم حليب؟",isRecycledFromPrevious:true},
+    {word:"kosten",article:null,plural:null,transliteration_ar:"كوستن",meaning_ar:"يكلّف",partOfSpeech:"verb",genderColorClass:"",example_de:"Was kostet das Brot?",example_ar:"كم يكلف الخبز؟",isRecycledFromPrevious:true}
+  ],
+  grammarSpotlight:[{ruleId:"plural_nouns",title_ar:"صيغة الجمع",title_de:"Pluralbildung",explanation_ar:"الأسماء في الألمانية تأخذ أداة die في صيغة الجمع دائماً، بغض النظر عن جنسها المفرد.",formula:"der/die/das (مفرد) → die (جمع)",examples:[{de:"der Apfel → die Äpfel",ar:"التفاحة → التفاح",highlightWord:"die Äpfel"}]}],
+  lines:[
+    {lineId:"l1",speakerId:"frau_ahmed",text_de:"Entschuldigung, haben Sie Brot?",text_ar:"عفواً، هل لديكم خبز؟",literalTranslation_ar:"عفواً تملكون أنتم خبز",transliteration_ar:"إنتشولديغونغ، هابن زي بروت",grammarNote_ar:"سؤال بـ haben Sie",keyWordsInLine:["Brot"]},
+    {lineId:"l2",speakerId:"verkaeufer",text_de:"Ja, dort drüben. Brauchen Sie noch etwas?",text_ar:"نعم، هناك. هل تحتاجين شيئاً آخر؟",literalTranslation_ar:"نعم هناك تحتاجون أنتم شيئاً آخر",transliteration_ar:"يا، دورت دروبن، براوخن زي نوخ إتفاس",grammarNote_ar:"سؤال متابعة",keyWordsInLine:["Brauchen"]},
+    {lineId:"l3",speakerId:"frau_ahmed",text_de:"Ja, ich brauche auch Äpfel.",text_ar:"نعم، أحتاج تفاحاً أيضاً.",literalTranslation_ar:"نعم أنا أحتاج أيضاً تفاحاً",transliteration_ar:"يا، إيش براوخه آوخ إيبفل",grammarNote_ar:"الجواب بـ brauchen",keyWordsInLine:["brauche","Äpfel"]},
+    {lineId:"l4",speakerId:"verkaeufer",text_de:"Die Äpfel kosten drei Euro pro Kilo.",text_ar:"التفاح يكلف ثلاثة يورو للكيلو.",literalTranslation_ar:"التفاح يكلف ثلاثة يورو لكل كيلو",transliteration_ar:"دي إيبفل كوستن دراي أويرو برو كيلو",grammarNote_ar:"السعر بالجمع",keyWordsInLine:["kosten"]},
+    {lineId:"l5",speakerId:"frau_ahmed",text_de:"Oh, das ist zu teuer. Wie viel kostet das Brot?",text_ar:"أوه، هذا غالٍ جداً. كم يكلف الخبز؟",literalTranslation_ar:"أوه هذا غالٍ جداً كم يكلف الخبز",transliteration_ar:"أوه، داس إيست تسو تويير، في فيل كوستت داس بروت",grammarNote_ar:"تعبير عن الرأي بالسعر",keyWordsInLine:["zu teuer","wie viel"]},
+    {lineId:"l6",speakerId:"verkaeufer",text_de:"Das Brot kostet zwei Euro.",text_ar:"الخبز يكلف يورين.",literalTranslation_ar:"الخبز يكلف يورو اثنين",transliteration_ar:"داس بروت كوستت تسفاي أويرو",grammarNote_ar:"الجواب بالسعر",keyWordsInLine:["kostet"]},
+    {lineId:"l7",speakerId:"frau_ahmed",text_de:"Gut, das nehme ich. Danke!",text_ar:"حسناً، سآخذ هذا. شكراً!",literalTranslation_ar:"جيد هذا آخذه أنا شكراً",transliteration_ar:"غوت، داس نيمه إيش، دانكه",grammarNote_ar:"قرار الشراء",keyWordsInLine:[]},
+    {lineId:"l8",speakerId:"verkaeufer",text_de:"Bitte schön! Tschüss!",text_ar:"على الرحب! وداعاً!",literalTranslation_ar:"من فضلك جميل وداعاً",transliteration_ar:"بيته شون، تشوس",grammarNote_ar:"ختام",keyWordsInLine:["Tschüss"]},
+    {lineId:"l9",speakerId:"frau_ahmed",text_de:"Tschüss, danke nochmal!",text_ar:"وداعاً، شكراً مجدداً!",literalTranslation_ar:"وداعاً شكراً مرة أخرى",transliteration_ar:"تشوس، دانكه نوخمال",grammarNote_ar:"وداع",keyWordsInLine:["Tschüss"]},
+    {lineId:"l10",speakerId:"verkaeufer",text_de:"Schönen Tag noch!",text_ar:"نهاراً سعيداً!",literalTranslation_ar:"يوماً جميلاً إضافياً",transliteration_ar:"شونن تاغ نوخ",grammarNote_ar:"تمنيات",keyWordsInLine:[]}
+  ],
+  culturalOrPronunciationTip:{title_ar:"نصيحة ثقافية",content_ar:"في الأسواق الألمانية غالباً يُدفع الثمن بالوزن (بالكيلوغرام) للفواكه والخضروات."},
+},
+{
+  id:"d7", level:"A1.2", order:7, difficulty:4, estimatedMinutes:10,
+  title:{de:"Einen Termin vereinbaren", ar:"تحديد موعد", en:"Making an Appointment"},
+  situationSummary:{de:"Zwei Freunde planen, sich zu treffen.", ar:"صديقان يخططان للقاء."},
+  setting:{location:"Telefon", mood:"planend", emoji:"📅", themeColor:"#fb7185"},
+  characters:[{id:"lea",name:"Lea",role_ar:"صديقة",avatarEmoji:"👩"},{id:"max",name:"Max",role_ar:"صديق",avatarEmoji:"🧑"}],
+  focusVocabulary:[
+    {word:"Wann",article:null,plural:null,transliteration_ar:"فان",meaning_ar:"متى",partOfSpeech:"adverb",genderColorClass:"",example_de:"Wann hast du Zeit?",example_ar:"متى لديك وقت؟",isRecycledFromPrevious:false},
+    {word:"Zeit",article:"die",plural:"die Zeiten",transliteration_ar:"تسايت",meaning_ar:"الوقت",partOfSpeech:"noun",genderColorClass:"gender-die",example_de:"Ich habe Zeit.",example_ar:"لدي وقت.",isRecycledFromPrevious:false},
+    {word:"anrufen",article:null,plural:null,transliteration_ar:"آن روفن",meaning_ar:"يتصل (فعل منفصل)",partOfSpeech:"verb",genderColorClass:"",example_de:"Ich rufe dich an.",example_ar:"سأتصل بك.",isRecycledFromPrevious:false},
+    {word:"einkaufen",article:null,plural:null,transliteration_ar:"آين كاوفن",meaning_ar:"يتسوق (فعل منفصل)",partOfSpeech:"verb",genderColorClass:"",example_de:"Wir kaufen zusammen ein.",example_ar:"نتسوق معاً.",isRecycledFromPrevious:false},
+    {word:"Montag",article:"der",plural:"die Montage",transliteration_ar:"مونتاغ",meaning_ar:"الإثنين",partOfSpeech:"noun",genderColorClass:"gender-der",example_de:"Am Montag habe ich Zeit.",example_ar:"يوم الإثنين لدي وقت.",isRecycledFromPrevious:false},
+    {word:"haben",article:null,plural:null,transliteration_ar:"هابن",meaning_ar:"يملك",partOfSpeech:"verb",genderColorClass:"",example_de:"Hast du Zeit?",example_ar:"هل لديك وقت؟",isRecycledFromPrevious:true},
+    {word:"Tschüss",article:null,plural:null,transliteration_ar:"تشوس",meaning_ar:"وداعاً",partOfSpeech:"interjection",genderColorClass:"",example_de:"Tschüss!",example_ar:"وداعاً!",isRecycledFromPrevious:true}
+  ],
+  grammarSpotlight:[{ruleId:"trennbare_verben",title_ar:"الأفعال المنفصلة",title_de:"Trennbare Verben",explanation_ar:"بعض الأفعال تنفصل سابقتها وتذهب لآخر الجملة: anrufen → Ich rufe dich an.",formula:"Verb-Stamm + ... + Präfix",examples:[{de:"Ich rufe dich an.",ar:"سأتصل بك.",highlightWord:"an"}]}],
+  lines:[
+    {lineId:"l1",speakerId:"lea",text_de:"Hallo Max! Wann hast du Zeit?",text_ar:"مرحباً ماكس! متى لديك وقت؟",literalTranslation_ar:"مرحباً ماكس متى تملك أنت وقت",transliteration_ar:"هالو ماكس، فان هاست دو تسايت",grammarNote_ar:"سؤال بـ wann",keyWordsInLine:["Wann","Zeit"]},
+    {lineId:"l2",speakerId:"max",text_de:"Am Montag habe ich Zeit.",text_ar:"يوم الإثنين لدي وقت.",literalTranslation_ar:"في الإثنين أملك أنا وقت",transliteration_ar:"آم مونتاغ هابه إيش تسايت",grammarNote_ar:"تحديد اليوم",keyWordsInLine:["Montag","Zeit"]},
+    {lineId:"l3",speakerId:"lea",text_de:"Super! Gehen wir einkaufen?",text_ar:"رائع! هل نذهب للتسوق؟",literalTranslation_ar:"رائع نذهب نحن للتسوق",transliteration_ar:"زوبر، غيين فير آين كاوفن",grammarNote_ar:"فعل منفصل في السؤال",keyWordsInLine:["einkaufen"]},
+    {lineId:"l4",speakerId:"max",text_de:"Ja, gerne! Ich rufe dich am Montag an.",text_ar:"نعم، بكل سرور! سأتصل بك يوم الإثنين.",literalTranslation_ar:"نعم بسرور أنا أتصل بك في الإثنين",transliteration_ar:"يا غيرنه، إيش روفه ديش آم مونتاغ آن",grammarNote_ar:"الفعل المنفصل anrufen",keyWordsInLine:["rufe","an"]},
+    {lineId:"l5",speakerId:"lea",text_de:"Gut, bis Montag!",text_ar:"حسناً، إلى الإثنين!",literalTranslation_ar:"جيد حتى الإثنين",transliteration_ar:"غوت، بيس مونتاغ",grammarNote_ar:"توديع مؤقت",keyWordsInLine:["Montag"]},
+    {lineId:"l6",speakerId:"max",text_de:"Tschüss, Lea!",text_ar:"وداعاً ليا!",literalTranslation_ar:"وداعاً ليا",transliteration_ar:"تشوس ليا",grammarNote_ar:"وداع",keyWordsInLine:["Tschüss"]}
+  ],
+  culturalOrPronunciationTip:{title_ar:"نصيحة ثقافية",content_ar:"الألمان يقدّرون الالتزام بالمواعيد كثيراً، حتى في اللقاءات غير الرسمية مع الأصدقاء."},
+},
+{
+  id:"d8", level:"A1.2", order:8, difficulty:5, estimatedMinutes:12,
+  title:{de:"Beim Arzt", ar:"عند الطبيب", en:"Visiting the Doctor"},
+  situationSummary:{de:"Ein Patient beschreibt seine Symptome beim Arzt.", ar:"مريض يصف أعراضه عند الطبيب."},
+  setting:{location:"Arztpraxis", mood:"besorgt", emoji:"🩺", themeColor:"#8b5cf6"},
+  characters:[{id:"arzt",name:"Dr. Fischer",role_ar:"طبيب",avatarEmoji:"🧑‍⚕️"},{id:"patient",name:"Herr Yilmaz",role_ar:"مريض",avatarEmoji:"🧑"}],
+  focusVocabulary:[
+    {word:"können",article:null,plural:null,transliteration_ar:"كونن",meaning_ar:"يستطيع",partOfSpeech:"verb",genderColorClass:"",example_de:"Können Sie mir helfen?",example_ar:"هل تستطيع مساعدتي؟",isRecycledFromPrevious:false},
+    {word:"müssen",article:null,plural:null,transliteration_ar:"موسن",meaning_ar:"يجب أن",partOfSpeech:"verb",genderColorClass:"",example_de:"Sie müssen Medizin nehmen.",example_ar:"يجب أن تأخذ دواءً.",isRecycledFromPrevious:false},
+    {word:"war",article:null,plural:null,transliteration_ar:"فار",meaning_ar:"كان (ماضي sein)",partOfSpeech:"verb",genderColorClass:"",example_de:"Ich war krank.",example_ar:"كنت مريضاً.",isRecycledFromPrevious:false},
+    {word:"hatte",article:null,plural:null,transliteration_ar:"هاته",meaning_ar:"كان لديه (ماضي haben)",partOfSpeech:"verb",genderColorClass:"",example_de:"Ich hatte Kopfschmerzen.",example_ar:"كان لدي صداع.",isRecycledFromPrevious:false},
+    {word:"Kopfschmerzen",article:"die",plural:"die Kopfschmerzen",transliteration_ar:"كوبف شميرتسن",meaning_ar:"الصداع",partOfSpeech:"noun",genderColorClass:"gender-die",example_de:"Ich habe Kopfschmerzen.",example_ar:"لدي صداع.",isRecycledFromPrevious:false},
+    {word:"Zeit",article:"die",plural:"die Zeiten",transliteration_ar:"تسايت",meaning_ar:"الوقت",partOfSpeech:"noun",genderColorClass:"gender-die",example_de:"Haben Sie Zeit?",example_ar:"هل لديك وقت؟",isRecycledFromPrevious:true},
+    {word:"Wasser",article:"das",plural:"die Wasser",transliteration_ar:"فاسر",meaning_ar:"الماء",partOfSpeech:"noun",genderColorClass:"gender-das",example_de:"Trinken Sie viel Wasser.",example_ar:"اشرب ماءً كثيراً.",isRecycledFromPrevious:true},
+    {word:"Tschüss",article:null,plural:null,transliteration_ar:"تشوس",meaning_ar:"وداعاً",partOfSpeech:"interjection",genderColorClass:"",example_de:"Tschüss!",example_ar:"وداعاً!",isRecycledFromPrevious:true}
+  ],
+  grammarSpotlight:[{ruleId:"modal_past",title_ar:"الأفعال الواصفة والماضي البسيط",title_de:"Modalverben & Präteritum (war/hatte)",explanation_ar:"können و müssen يأتي الفعل الرئيسي بعدهما في آخر الجملة بصيغة المصدر. war و hatte هما صيغة الماضي البسيط لـ sein و haben.",formula:"Modal + ... + Infinitiv | ich war / ich hatte",examples:[{de:"Ich musste zum Arzt gehen.",ar:"كان يجب أن أذهب للطبيب.",highlightWord:"musste"},{de:"Ich hatte Kopfschmerzen.",ar:"كان لدي صداع.",highlightWord:"hatte"}]}],
+  lines:[
+    {lineId:"l1",speakerId:"arzt",text_de:"Guten Morgen! Wie kann ich Ihnen helfen?",text_ar:"صباح الخير! كيف يمكنني مساعدتك؟",literalTranslation_ar:"صباح الخير كيف أستطيع أنا لكم مساعدة",transliteration_ar:"غوتن مورغن، في كان إيش إينن هيلفن",grammarNote_ar:"سؤال بـ können",keyWordsInLine:["können"]},
+    {lineId:"l2",speakerId:"patient",text_de:"Ich hatte gestern Kopfschmerzen und war müde.",text_ar:"كان لدي صداع أمس وكنت متعباً.",literalTranslation_ar:"أنا كان لدي أمس صداع وكنت متعباً",transliteration_ar:"إيش هاته غيستيرن كوبف شميرتسن أوند فار ميده",grammarNote_ar:"الماضي البسيط",keyWordsInLine:["hatte","Kopfschmerzen","war"]},
+    {lineId:"l3",speakerId:"arzt",text_de:"Haben Sie auch jetzt Kopfschmerzen?",text_ar:"هل لديك صداع الآن أيضاً؟",literalTranslation_ar:"تملكون أنتم أيضاً الآن صداع",transliteration_ar:"هابن زي آوخ يتست كوبف شميرتسن",grammarNote_ar:"سؤال بـ haben",keyWordsInLine:["Kopfschmerzen"]},
+    {lineId:"l4",speakerId:"patient",text_de:"Nein, aber ich brauche Medizin.",text_ar:"لا، لكن أحتاج دواءً.",literalTranslation_ar:"لا لكن أنا أحتاج دواءً",transliteration_ar:"ناين، آبر إيش براوخه ميديتسين",grammarNote_ar:"طلب دواء",keyWordsInLine:["brauche"]},
+    {lineId:"l5",speakerId:"arzt",text_de:"Sie müssen viel Wasser trinken und schlafen.",text_ar:"يجب أن تشرب ماءً كثيراً وتنام.",literalTranslation_ar:"أنتم يجب الكثير ماء تشربوا وتناموا",transliteration_ar:"زي موسن فيل فاسر ترينكن أوند شلافن",grammarNote_ar:"الفعل الواصف müssen",keyWordsInLine:["müssen","Wasser"]},
+    {lineId:"l6",speakerId:"patient",text_de:"Kann ich morgen wieder arbeiten?",text_ar:"هل أستطيع العمل غداً مجدداً؟",literalTranslation_ar:"أستطيع أنا غداً مجدداً أعمل",transliteration_ar:"كان إيش مورغن فيدر آربايتن",grammarNote_ar:"سؤال بـ können",keyWordsInLine:["Kann"]},
+    {lineId:"l7",speakerId:"arzt",text_de:"Ja, aber Sie müssen Zeit zum Ausruhen haben.",text_ar:"نعم، لكن يجب أن يكون لديك وقت للراحة.",literalTranslation_ar:"نعم لكن أنتم يجب وقت للراحة تملكون",transliteration_ar:"يا، آبر زي موسن تسايت تسوم آوسروهن هابن",grammarNote_ar:"الفعل الواصف مع Zeit",keyWordsInLine:["müssen","Zeit"]},
+    {lineId:"l8",speakerId:"patient",text_de:"Danke, Herr Doktor. Auf Wiedersehen!",text_ar:"شكراً دكتور. إلى اللقاء!",literalTranslation_ar:"شكراً سيد دكتور إلى رؤية أخرى",transliteration_ar:"دانكه هير دوكتور، آوف فيدرزين",grammarNote_ar:"وداع رسمي",keyWordsInLine:[]},
+    {lineId:"l9",speakerId:"arzt",text_de:"Gute Besserung! Tschüss!",text_ar:"شفاءً عاجلاً! وداعاً!",literalTranslation_ar:"تحسناً جيداً وداعاً",transliteration_ar:"غوته بيسيرونغ، تشوس",grammarNote_ar:"تمنيات بالشفاء",keyWordsInLine:["Tschüss"]}
+  ],
+  culturalOrPronunciationTip:{title_ar:"نصيحة ثقافية",content_ar:"في ألمانيا يُقال Gute Besserung للمريض كتمنٍ بالشفاء، وهي عبارة شائعة جداً."},
+}
+];
+
+
+/* ---------- محطات جديدة (A1.3) ---------- */
+const V=(w,a,pl,tr,ar,pos,ex,exAr,rec)=>({word:w,article:a,plural:pl,transliteration_ar:tr,meaning_ar:ar,partOfSpeech:pos,genderColorClass:a?"gender-"+a:"",example_de:ex,example_ar:exAr,isRecycledFromPrevious:!!rec});
+const CH=(id,n,r,e)=>({id,name:n,role_ar:r,avatarEmoji:e});
+const DLG=(id,o,df,mn,ti,sit,set,ch,voc,gr,lines,tip)=>({id,level:"A1.3",order:o,difficulty:df,estimatedMinutes:mn,title:ti,situationSummary:sit,setting:set,characters:ch,focusVocabulary:voc,grammarSpotlight:[gr],
+ lines:lines.map((l,i)=>({lineId:"l"+(i+1),speakerId:l[0],text_de:l[1],text_ar:l[2],literalTranslation_ar:l[3],transliteration_ar:l[4],grammarNote_ar:l[5],keyWordsInLine:l[6]||[]})),culturalOrPronunciationTip:{title_ar:"نصيحة ثقافية",content_ar:tip}});
+DIALOGUES_DATA.push(
+DLG("d9",9,2,6,{de:"Meine Familie",ar:"عائلتي",en:"My Family"},{de:"Zwei Freunde sprechen über ihre Familie.",ar:"صديقان يتحدثان عن عائلتيهما."},{location:"Park",mood:"warm",emoji:"👨‍👩‍👧",themeColor:"#fb7185"},[CH("lisa","Lisa","صديقة","👩"),CH("jan","Jan","صديق","🧑")],
+[V("Familie","die","die Familien","فاميليه","العائلة","noun","Das ist meine Familie.","هذه عائلتي."),V("Bruder","der","die Brüder","برودر","الأخ","noun","Mein Bruder heißt Max.","اسم أخي ماكس."),V("Schwester","die","die Schwestern","شفيستر","الأخت","noun","Meine Schwester ist jung.","أختي صغيرة."),V("Geschwister","die","die Geschwister","غيشفيستر","الإخوة والأخوات (جمع)","noun","Hast du Geschwister?","هل لديك إخوة؟"),V("mein / meine",null,null,"ماين / ماينه","ضمير الملكية: ـي","pronoun","Mein Bruder, meine Schwester.","أخي، أختي."),V("haben",null,null,"هابن","يملك","verb","Ich habe einen Bruder.","لدي أخ.",1)],
+{ruleId:"possessive",title_ar:"ملكية: mein / meine",title_de:"Possessivartikel",explanation_ar:"mein مع المذكر والمحايد (mein Bruder)، و meine مع المؤنث والجمع (meine Schwester). وللمخاطَب: dein / deine.",formula:"mein/dein + der/das · meine/deine + die",examples:[{de:"Mein Bruder, meine Schwester.",ar:"أخي، أختي.",highlightWord:"Mein"}]},
+[["lisa","Hast du Geschwister, Jan?","هل لديك إخوة يا يان؟","تملك أنت إخوة يان","هاست دو غيشفيستر، يان","سؤال بـ haben",["Geschwister"]],
+["jan","Ja, ich habe einen Bruder und eine Schwester.","نعم، لدي أخ وأخت.","نعم أنا أملك أخاً وأختاً","يا، إيش هابه آينن برودر أوند آينه شفيستر","Akkusativ: einen Bruder / eine Schwester",["Bruder","Schwester"]],
+["lisa","Wie heißt dein Bruder?","ما اسم أخيك؟","كيف يُسمّى أخوك","في هايست داين برودر","dein = ملكية للمخاطَب"],
+["jan","Mein Bruder heißt Max. Er ist zwanzig Jahre alt.","اسم أخي ماكس. عمره عشرون سنة.","أخي يُسمّى ماكس هو عشرين سنة عمر","ماين برودر هايست ماكس، إير إيست تسفانتسيش ياره ألت","mein مع المذكر",["Bruder"]],
+["lisa","Und deine Schwester? Wie alt ist sie?","وأختك؟ كم عمرها؟","وأختك كيف عمر هي","أوند داينه شفيستر، في ألت إيست زي","deine مع المؤنث",["Schwester"]],
+["jan","Sie ist fünfzehn Jahre alt. Das ist meine Familie!","عمرها خمس عشرة سنة. هذه عائلتي!","هي خمسة عشر سنة عمر هذه عائلتي","زي إيست فونفتسين ياره ألت، داس إيست ماينه فاميليه","meine مع المؤنث",["Familie"]]],
+"كلمة Geschwister تشمل الإخوة والأخوات معاً، ومفيدة جداً للسؤال بدون تحديد الجنس."),
+
+DLG("d10",10,3,7,{de:"Wo wohnst du?",ar:"أين تسكن؟",en:"Where Do You Live?"},{de:"Zwei Leute sprechen über Wohnort und Sprachen.",ar:"شخصان يتحدثان عن السكن واللغات."},{location:"Sprachkurs",mood:"neugierig",emoji:"🏠",themeColor:"#38bdf8"},[CH("clara","Clara","طالبة","👩"),CH("emre","Emre","طالب","🧑")],
+[V("wohnen",null,null,"فونن","يسكن","verb","Ich wohne in Berlin.","أسكن في برلين."),V("Wohnung","die","die Wohnungen","فونونغ","الشقة","noun","Meine Wohnung ist groß.","شقتي كبيرة."),V("Zimmer","das","die Zimmer","تسيمر","الغرفة","noun","Ich habe drei Zimmer.","لدي ثلاث غرف."),V("sprechen",null,null,"شبريشن","يتكلم","verb","Ich spreche Deutsch.","أتكلم الألمانية."),V("groß",null,null,"غروس","كبير","adjective","Die Wohnung ist groß.","الشقة كبيرة."),V("klein",null,null,"كلاين","صغير","adjective","Meine Wohnung ist klein.","شقتي صغيرة.")],
+{ruleId:"sprechen",title_ar:"أفعال تتغيّر حروفها: sprechen",title_de:"Vokalwechsel",explanation_ar:"بعض الأفعال يتغيّر حرفها المتحرك مع du و er/sie/es: ich spreche، du sprichst، er spricht. أما wohnen فمنتظم: ich wohne، du wohnst.",formula:"ich spreche · du sprichst · er spricht",examples:[{de:"Sprichst du Deutsch?",ar:"هل تتكلم الألمانية؟",highlightWord:"Sprichst"}]},
+[["clara","Wo wohnst du, Emre?","أين تسكن يا إمره؟","أين تسكن أنت إمره","فو فونست دو، إمره","سؤال بـ wo",["wohnst"]],
+["emre","Ich wohne in Köln. Und du?","أسكن في كولن. وأنتِ؟","أنا أسكن في كولن وأنت","إيش فونه إن كولن، أوند دو","in + مدينة",["wohne"]],
+["clara","Ich wohne in München. Meine Wohnung ist klein.","أسكن في ميونخ. شقتي صغيرة.","أنا أسكن في ميونخ شقتي صغيرة","إيش فونه إن مونشن، ماينه فونونغ إيست كلاين","صفة بعد ist",["Wohnung","klein"]],
+["emre","Meine Wohnung ist groß. Ich habe drei Zimmer.","شقتي كبيرة. لدي ثلاث غرف.","شقتي كبيرة أنا أملك ثلاث غرف","ماينه فونونغ إيست غروس، إيش هابه دراي تسيمر","drei Zimmer",["Zimmer"]],
+["clara","Toll! Ich spreche Deutsch und Englisch. Und du?","رائع! أتكلم الألمانية والإنجليزية. وأنت؟","رائع أنا أتكلم ألمانية وإنجليزية وأنت","تول، إيش شبريشه دويتش أوند إنغليش، أوند دو","ich spreche",["spreche"]],
+["emre","Ich spreche Türkisch, Deutsch und ein bisschen Arabisch.","أتكلم التركية والألمانية وقليلاً من العربية.","أنا أتكلم تركية وألمانية وقليلاً عربية","إيش شبريشه توركيش، دويتش أوند آين بيسشن أرابيش","ein bisschen = قليلاً",["spreche"]]],
+"في ألمانيا تُسأل عادةً «Wo wohnst du?» في أول لقاء، والجواب يكون اسم المدينة فقط: Ich wohne in Köln."),
+
+DLG("d11",11,3,7,{de:"Wie spät ist es?",ar:"كم الساعة؟",en:"What Time Is It?"},{de:"Zwei Kollegen sprechen über die Uhrzeit und den Tag.",ar:"زميلان يتحدثان عن الساعة ويومهما."},{location:"Büro",mood:"hektisch",emoji:"⏰",themeColor:"#34d399"},[CH("karin","Karin","زميلة","👩"),CH("david","David","زميل","🧑")],
+[V("Uhr","die","die Uhren","أور","الساعة (الوقت)","noun","Es ist acht Uhr.","الساعة الثامنة."),V("spät",null,null,"شبيت","متأخر","adjective","Wie spät ist es?","كم الساعة؟"),V("früh",null,null,"فرو","مبكر","adjective","Das ist früh!","هذا مبكر!"),V("aufstehen",null,null,"آوف شتيين","يستيقظ (فعل منفصل)","verb","Ich stehe um sieben Uhr auf.","أستيقظ في السابعة."),V("arbeiten",null,null,"آربايتن","يعمل","verb","Ich arbeite von neun bis fünf.","أعمل من التاسعة إلى الخامسة."),V("um",null,null,"أوم","في (الساعة)","preposition","Um sieben Uhr.","في الساعة السابعة.")],
+{ruleId:"uhrzeit",title_ar:"الساعة: Es ist … Uhr",title_de:"Uhrzeit",explanation_ar:"للسؤال: Wie spät ist es؟ وللإجابة: Es ist acht Uhr. ولتحديد وقت الحدث نقول um + الساعة: um sieben Uhr. والفعل المنفصل aufstehen: ich stehe … auf.",formula:"Es ist + رقم + Uhr · um + رقم + Uhr",examples:[{de:"Ich stehe um sieben Uhr auf.",ar:"أستيقظ في السابعة.",highlightWord:"um"}]},
+[["karin","Wie spät ist es?","كم الساعة؟","كيف متأخر هو الوقت","في شبيت إيست إس","سؤال عن الوقت",["spät"]],
+["david","Es ist acht Uhr.","الساعة الثامنة.","هو ثمانية ساعة","إس إيست آخت أور","Uhr = ساعة",["Uhr"]],
+["karin","Wann stehst du auf?","متى تستيقظ؟","متى تقف أنت للأعلى","فان شتيست دو آوف","فعل منفصل aufstehen",["stehst"]],
+["david","Ich stehe um sieben Uhr auf. Ich arbeite von neun bis fünf.","أستيقظ في السابعة. أعمل من التاسعة إلى الخامسة.","أنا أقف في سبعة ساعة للأعلى أنا أعمل من تسعة حتى خمسة","إيش شتيه أوم زيبن أور آوف، إيش آربايته فون نوين بيس فونف","um + الوقت",["stehe","arbeite"]],
+["karin","Um sieben? Das ist früh!","في السابعة؟ هذا مبكر!","في سبعة هذا مبكر","أوم زيبن؟ داس إيست فرو","früh = مبكر",["früh"]],
+["david","Ja, aber am Abend habe ich Zeit. Tschüss!","نعم، لكن في المساء لدي وقت. وداعاً!","نعم لكن في المساء أملك أنا وقت وداعاً","يا، آبر آم آبند هابه إيش تسايت، تشوس","am Abend",["Abend","Zeit"]]],
+"الألمان يبدأون العمل مبكراً غالباً، والتأخر عن الموعد حتى بدقائق يُعدّ قلة احترام."),
+
+DLG("d12",12,3,7,{de:"Meine Hobbys",ar:"هواياتي",en:"My Hobbies"},{de:"Zwei Freunde sprechen über ihre Hobbys.",ar:"صديقان يتحدثان عن هواياتهما."},{location:"Sportplatz",mood:"fröhlich",emoji:"⚽",themeColor:"#8b5cf6"},[CH("mia","Mia","صديقة","👩"),CH("leon","Leon","صديق","🧑")],
+[V("spielen",null,null,"شبيلن","يلعب","verb","Ich spiele Fußball.","ألعب كرة القدم."),V("lesen",null,null,"ليزن","يقرأ","verb","Ich lese ein Buch.","أقرأ كتاباً."),V("gern",null,null,"غيرن","بسرور / أحب","adverb","Ich lese gern.","أحب القراءة."),V("Buch","das","die Bücher","بوخ","الكتاب","noun","Ich lese ein Buch.","أقرأ كتاباً."),V("Fußball","der","—","فوسبال","كرة القدم","noun","Ich spiele gern Fußball.","أحب لعب كرة القدم."),V("zusammen",null,null,"تسوزامن","معاً","adverb","Wir spielen zusammen.","نلعب معاً.")],
+{ruleId:"gern",title_ar:"gern: أحب فعل …",title_de:"gern + Verb",explanation_ar:"نضع gern بعد الفعل للتعبير عن الحب: Ich spiele gern Fußball. والفعل يبقى في المركز الثاني حتى لو بدأنا بوقت: Am Abend lese ich.",formula:"Ich + فعل + gern + ...",examples:[{de:"Ich lese gern Bücher.",ar:"أحب قراءة الكتب.",highlightWord:"gern"}]},
+[["mia","Was machst du gern, Leon?","ماذا تحب أن تفعل يا ليون؟","ماذا تفعل أنت بسرور ليون","فاس ماخست دو غيرن، ليون","gern = بسرور / أحب",["gern"]],
+["leon","Ich spiele gern Fußball. Und du?","ألعب كرة القدم بسرور. وأنتِ؟","أنا ألعب بسرور كرة قدم وأنت","إيش شبيله غيرن فوسبال، أوند دو","gern بعد الفعل",["spiele","Fußball"]],
+["mia","Ich lese gern Bücher und ich schwimme gern.","أحب قراءة الكتب وأحب السباحة.","أنا أقرأ بسرور كتباً وأنا أسبح بسرور","إيش ليزه غيرن بوشر أوند إيش شفيمه غيرن","ich lese",["lese","Bücher"]],
+["leon","Liest du jeden Tag?","هل تقرئين كل يوم؟","تقرأ أنت كل يوم","ليست دو يدن تاغ","du liest (تغيّر الحرف)",["Liest"]],
+["mia","Ja, am Abend lese ich eine Stunde.","نعم، في المساء أقرأ ساعة.","نعم في المساء أقرأ أنا ساعة","يا، آم آبند ليزه إيش آينه شتونده","الفعل ثانياً دائماً",["lese"]],
+["leon","Super! Spielen wir am Samstag zusammen? Bis Samstag!","رائع! هل نلعب معاً يوم السبت؟ إلى السبت!","رائع نلعب نحن في السبت معاً حتى السبت","زوبر، شبيلن فير آم زامستاغ تسوزامن، بيس زامستاغ","سؤال: الفعل أولاً",["Spielen","zusammen"]]],
+"كرة القدم هي الهواية الأولى في ألمانيا، وأغلب الناس ينتمون إلى نادٍ رياضي محلي يسمى Verein."),
+
+DLG("d13",13,4,8,{de:"Mit dem Bus fahren",ar:"ركوب الباص",en:"Taking the Bus"},{de:"Eine Frau kauft eine Fahrkarte im Bus.",ar:"سيدة تشتري تذكرة في الباص."},{location:"Bushaltestelle",mood:"eilig",emoji:"🚌",themeColor:"#fb7185"},[CH("ina","Ina","راكبة","👩"),CH("fahrer","Busfahrer","سائق","🧑‍✈️")],
+[V("Fahrkarte","die","die Fahrkarten","فاركارته","التذكرة","noun","Eine Fahrkarte, bitte.","تذكرة من فضلك."),V("Bus","der","die Busse","بوس","الباص","noun","Der Bus fährt gleich.","الباص يسير الآن."),V("fahren",null,null,"فارن","يسافر / يذهب بمركبة","verb","Ich fahre zum Bahnhof.","أذهب إلى المحطة."),V("Wohin",null,null,"فوهين","إلى أين","adverb","Wohin fahren Sie?","إلى أين تسافر؟"),V("Minute","die","die Minuten","مينوته","الدقيقة","noun","In fünf Minuten.","بعد خمس دقائق."),V("kosten",null,null,"كوستن","يكلّف","verb","Was kostet das?","كم يكلف هذا؟",1)],
+{ruleId:"fahren",title_ar:"fahren وتغيّر الحرف",title_de:"fahren (a → ä)",explanation_ar:"fahren يغيّر a إلى ä مع du و er/sie/es: ich fahre، du fährst، der Bus fährt.",formula:"ich fahre · du fährst · er fährt",examples:[{de:"Der Bus fährt in fünf Minuten.",ar:"الباص يسير بعد خمس دقائق.",highlightWord:"fährt"}]},
+[["ina","Guten Tag! Ich möchte eine Fahrkarte, bitte.","يوم سعيد! أريد تذكرة من فضلك.","يوم جيد أنا أريد تذكرة من فضلك","غوتن تاغ، إيش موشته آينه فاركارته بيته","Akkusativ: eine Fahrkarte",["Fahrkarte"]],
+["fahrer","Wohin fahren Sie?","إلى أين تسافرين؟","إلى أين تسافرون أنتم","فوهين فارن زي","wohin = إلى أين",["Wohin"]],
+["ina","Ich fahre zum Bahnhof. Was kostet das?","أذهب إلى المحطة. كم يكلف هذا؟","أنا أسافر إلى المحطة ماذا يكلف هذا","إيش فاره تسوم بانهوف، فاس كوستت داس","zum = zu dem",["fahre"]],
+["fahrer","Das kostet zwei Euro fünfzig.","يكلف 2.50 يورو.","هذا يكلف اثنين يورو خمسين","داس كوستت تسفاي أويرو فونفتسيش","السعر",["kostet"]],
+["ina","Hier, bitte. Wann fährt der Bus?","تفضل. متى يسير الباص؟","هنا من فضلك متى يسير الباص","هير بيته، فان فيرت دير بوس","der Bus fährt",["Bus"]],
+["fahrer","Der Bus fährt in fünf Minuten. Tschüss!","الباص يسير بعد خمس دقائق. وداعاً!","الباص يسير في خمس دقائق وداعاً","دير بوس فيرت إن فونف مينوتن، تشوس","in + مدة",["Minuten"]]],
+"في الباصات الألمانية يجب أن تشتري التذكرة قبل الركوب أو من السائق، وقد يمرّ مفتش ويطلبها منك.")
+);
+
+// ---------- State ----------
+const STORE_KEY = "german_a1_progress_v1";
+const normP=p=>({completed:(p&&p.completed)||{},scores:(p&&p.scores)||{},lock:!(p&&p.lock===false),verbs:(p&&p.verbs)||{},words:(p&&p.words)||{},days:(p&&p.days)||[]});
+function loadProgress(){ try{ return normP(JSON.parse(localStorage.getItem(STORE_KEY))); }catch(e){ return normP(null); } }
+const VOCAB={}; DIALOGUES_DATA.forEach(d=>d.focusVocabulary.forEach(v=>{if(!VOCAB[v.word])VOCAB[v.word]=v;}));
+const DAY=864e5, GAPS=[0,1,2,4,8,16];
+const passed=id=>!!progress.completed[id]&&(progress.scores[id]||0)>=60;
+function saveProgress(p){ if(Object.keys(p.completed).length||Object.keys(p.verbs).length){const t=dayKey(0); if(!p.days.includes(t)) p.days=[...p.days,t].slice(-400);} try{ localStorage.setItem(STORE_KEY, JSON.stringify(p)); }catch(e){} }
+let progress = loadProgress();
+let toggles = { ar:true, literal:false, translit:false };
+let view = { screen:"home" }; // home | brief | chat | exercises
+let chatRevealIndex = 0;
+let chatMode = "step"; // step | all
+
+const app = document.getElementById("app");
+
+let lastScreen="home",armed=0;
+function render(){
+  document.querySelectorAll(".tooltip").forEach(t=>t.remove());
+  const moved=lastScreen!==view.screen; lastScreen=view.screen;
+  setTimeout(()=>{ if(view.screen==="dict") return; if(moved){ const c=view.screen==="home"&&document.querySelector(".stop.cur"); if(c)c.scrollIntoView({block:"center"}); else scrollTo(0,0);} });
+  if(view.screen==="home") renderHome();
+  else if(view.screen==="brief") renderBrief();
+  else if(view.screen==="chat") renderChat();
+  else if(view.screen==="exercises") renderExercises();
+  else if(view.screen==="drill") renderDrill();
+  else if(view.screen==="dict") renderDict();
+}
+
+function pct(){
+  const total = DIALOGUES_DATA.length+REVIEWS.length;
+  const done = [...DIALOGUES_DATA,...REVIEWS].filter(o=>passed(o.id)).length;
+  return Math.round((done/total)*100);
+}
+
+function renderHome(){
+  const items=[]; DIALOGUES_DATA.forEach((d,i)=>{items.push({t:"lesson",o:d});items.push({t:"review",o:REVIEWS[i]});});
+  const RH=132,top=110,H=top+items.length*RH+30,X=i=>i%2===0?28:72,Y=i=>top+i*RH;
+  const pts=[{x:50,y:40},...items.map((_,i)=>({x:X(i),y:Y(i)})),{x:50,y:H-30}];
+  const cur=items.findIndex(it=>!passed(it.o.id)),unl=i=>!progress.lock||i===0||passed(items[i-1].o.id);
+  const seg=pts.slice(1).map((p,j)=>{const a=pts[j],m=(a.y+p.y)/2,dn=j>=1&&j<=items.length?progress.completed[items[j-1].o.id]:(j===0?false:cur<0);
+    return `<path d="M${a.x} ${a.y} C${a.x} ${m},${p.x} ${m},${p.x} ${p.y}" fill="none" stroke="${(j<items.length&&passed(items[j].o.id))||(j===items.length&&cur<0)?"var(--good)":"#3a3f6a"}" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;}).join("");
+  const stops=items.map((it,i)=>{
+    const o=it.o,x=X(i),y=Y(i),rv=it.t==="review",s=rv?56:72,col=rv?"var(--accent)":o.setting.themeColor,done=passed(o.id),sc=progress.scores[o.id];
+    const lk=!unl(i),go=lk?"":(rv?`openReview('${o.id}')`:`openDialogue('${o.id}')`);
+    const side=x<50?`left:calc(${x}% + ${s/2+12}px);text-align:left`:`right:calc(${100-x}% + ${s/2+12}px);text-align:right`;
+    return `<div class="stop ${lk?"lock":""} ${done?"done":""} ${i===cur?"cur":""} ${rv?"rv":""}" style="left:${x}%;top:${y}px;--c:${col};--s:${s}px" onclick="${go}"><div class="orb">${lk?"🔒":rv?o.emoji:o.setting.emoji}</div>${rv?'<span class="rvb">🔁</span>':""}${done?'<span class="ck">✓</span>':""}</div>
+    <div class="slabel ${lk?"lock":""} ar" dir="rtl" style="top:${y}px;max-width:calc(50% - ${s/2+22}px);${side}" onclick="${go}"><div style="font-weight:700;font-size:${rv?13:14}px">${o.title.ar}</div><div style="font-size:11px;color:var(--muted)">${lk?"🔒 خلّص اللي قبلها بـ 60%+":rv?"مراجعة":`${o.level} · ${o.estimatedMinutes} د`}${sc!=null?` · ${sc}%`:""}</div></div>`;}).join("");
+  const all=cur<0;
+  app.innerHTML=`<header><div><h1>🇩🇪 تعلم الألمانية A1</h1><div class="progressbar" style="width:200px"><div style="width:${pct()}%"></div></div></div><button class="topbar-btn" onclick="resetProgress()">إعادة ضبط التقدم</button></header>
+  <div class="ar" dir="rtl"><p style="color:var(--muted)">رحلتك في ألمانيا: اتفسّح من مكان لمكان. كل محطة كبيرة درس، وكل محطة صغيرة 🔁 مراجعة بمحادثة جديدة. ${progress.lock?"المحطة الجاية بتتفتح لما تخلّص اللي قبلها بنسبة 60% أو أكتر.":"القفل مقفول: تقدر تفتح أي محطة تحب."}</p><button class="btn secondary" style="width:100%;margin-bottom:8px" onclick="view.screen='dict';render()">📖 القاموس · 🔥 أيام متتالية: ${streak()}</button><div class="toggles"><span class="toggle ${progress.lock?"active":""}" onclick="toggleLock()">🔒 قفل المحطات: ${progress.lock?"شغّال":"مقفول"}</span></div>${dueCount()?`<button class="btn" style="width:100%" onclick="startDrill()">🔁 مراجعة اليوم (${dueCount()})</button>`:""}</div>
+  <div class="map" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${seg}</svg>
+  <div class="flag ar" style="top:20px">🚩 ابدأ رحلتك</div>${stops}<div class="flag ar" style="top:${H-30}px">${all?"🎉 وصلت لنهاية المسار!":"🏁 نهاية المسار"}</div></div>${backupHtml()}`;
+}
+
+function toggleLock(){ progress.lock=!progress.lock; saveProgress(progress); render(); }
+function resetProgress(){
+  if(Date.now()-armed>4000){ armed=Date.now(); const b=document.querySelector("header .topbar-btn"); b.textContent="⚠️ دوس تاني للتأكيد"; setTimeout(()=>{b.textContent="إعادة ضبط التقدم"},4000); return; }
+  armed=0;
+  { const lk=progress.lock; progress = normP(null); progress.lock=lk; }
+  saveProgress(progress);
+  render();
+}
+
+let currentDialogue = null;
+function openDialogue(id){
+  currentDialogue = DIALOGUES_DATA.find(d=>d.id===id);
+  chatRevealIndex = 0;
+  view.screen = "brief";
+  render();
+}
+
+function renderBrief(){
+  const d = currentDialogue;
+  app.innerHTML = `
+    <header>
+      <button class="topbar-btn" onclick="view.screen='home';render()">⟵ رجوع</button>
+      <h1 class="ar">استعد للمحادثة</h1>
+      <span></span>
+    </header>
+    <div class="ar" dir="rtl">
+      <div class="card">
+        <div style="font-size:32px">${d.setting.emoji}</div>
+        <div style="font-weight:800;font-size:18px">${d.title.ar}</div>
+        <div class="de" style="color:var(--muted)">${d.title.de}</div>
+        <p style="color:var(--muted);margin-top:8px">${d.situationSummary.ar}</p>
+      </div>
+
+      <div class="card">
+        <p class="section-title">المفردات المستهدفة</p>
+        ${d.focusVocabulary.map(v=>`
+          <div class="vocab-card">
+            <div>
+              <span class="de ${v.genderColorClass}" style="font-weight:700">${v.article?v.article+' ':''}${v.word}</span> ${spk((v.article?v.article+' ':'')+v.word)}
+              ${v.isRecycledFromPrevious?'<span class="recycled">مراجعة 🔁</span>':''}
+              <div style="font-size:12px;color:var(--muted)">${v.transliteration_ar}${v.plural?` · الجمع: ${v.plural}`:''}</div>
+            </div>
+            <div style="text-align:left">${v.meaning_ar}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      ${d.grammarSpotlight.map(g=>`
+        <div class="card">
+          <p class="section-title">القاعدة النحوية</p>
+          <div style="font-weight:700">${g.title_ar}</div>
+          <p style="color:var(--muted);font-size:14px">${g.explanation_ar}</p>
+          <div class="grammar-formula">${g.formula}</div>
+          ${g.examples.map(e=>`<div class="de" style="margin-bottom:4px">${e.de} <span class="ar" style="color:var(--muted)">— ${e.ar}</span></div>`).join("")}
+        </div>
+      `).join("")}
+
+      <button class="btn" style="width:100%" onclick="view.screen='chat';render()">ابدأ المحادثة ▶</button>
+    </div>
+  `;
+}
+
+function renderChat(){
+  const d = currentDialogue;
+  const visibleLines = chatMode==="all" ? d.lines : d.lines.slice(0, chatRevealIndex+1);
+  app.innerHTML = `
+    <header>
+      <button class="topbar-btn" onclick="view.screen='brief';render()">⟵ رجوع</button>
+      <h1 class="ar">${d.title.ar}</h1>
+      <span></span>
+    </header>
+    <div class="toggles ar" dir="rtl">
+      <span class="toggle ${toggles.ar?'active':''}" onclick="toggleOpt('ar')">العربية</span>
+      <span class="toggle ${toggles.literal?'active':''}" onclick="toggleOpt('literal')">ترجمة حرفية</span>
+      <span class="toggle ${toggles.translit?'active':''}" onclick="toggleOpt('translit')">نطق بالعربي</span>
+      <span class="toggle ${chatMode==='all'?'active':''}" onclick="chatMode = chatMode==='all'?'step':'all'; render()">${chatMode==='all'?'عرض خطوة بخطوة':'عرض الكل'}</span>
+    </div>
+    <div class="card" id="chatcard">
+      ${visibleLines.map(l=>{
+        const c = d.characters.find(c=>c.id===l.speakerId);
+        const side = d.characters[0].id===l.speakerId ? "left":"right";
+        return `<div class="chat-row ${side}">
+          <div class="emoji">${c.avatarEmoji}</div>
+          <div class="chat-bubble ${side}">
+            <div class="de">${wrapWords(l)} ${spk(l.text_de)}</div>
+            ${toggles.ar?`<div class="ar" style="font-size:13px;color:var(--muted);margin-top:4px">${l.text_ar}</div>`:''}
+            ${toggles.literal?`<div class="ar" style="font-size:12px;color:#7c82ad;margin-top:2px">حرفياً: ${l.literalTranslation_ar}</div>`:''}
+            ${toggles.translit?`<div style="font-size:12px;color:#7c82ad;margin-top:2px">${l.transliteration_ar}</div>`:''}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+    ${chatMode==="step" && chatRevealIndex < d.lines.length-1 ? `<button class="btn" style="width:100%" onclick="nextLine()">السطر التالي ▶</button>` : ''}
+    ${(chatMode==="all" || chatRevealIndex>=d.lines.length-1) ? `
+      <div class="card ar" dir="rtl">
+        <p class="section-title">💡 ${d.culturalOrPronunciationTip.title_ar}</p>
+        <p style="font-size:14px;color:var(--muted)">${d.culturalOrPronunciationTip.content_ar}</p>
+      </div>
+      <button class="btn ar" style="width:100%" onclick="startExercises()">ابدأ التدريب التفاعلي 🎤</button>
+    ` : ''}
+  `;
+}
+
+// ---------- Glossary: every word used in lessons + practice (key = lowercase) ----------
+const GLOSS={
+abend:["مساء (der Abend)","آبند"],aber:["لكن","آبر"],alt:["عمره / كبير في السن","ألت"],am:["في (مع الأيام): am Montag = يوم الإثنين","آم"],an:["جزء الفعل المنفصل anrufen: ruf… an = يتصل","آن"],anna:["آنا (اسم)","آنا"],apotheke:["الصيدلية (die Apotheke)","أبوتيكه"],arbeiten:["يعمل","آربايتن"],auch:["أيضاً","آوخ"],auf:["على / في — Auf Wiedersehen = إلى اللقاء","آوف"],aus:["من (بلد الأصل)","آوس"],ausruhen:["يستريح","آوس-رووِن"],
+bahnhof:["محطة القطار (der Bahnhof)","بانهوف"],bald:["قريباً — Bis bald = أراك قريباً","بالد"],ben:["بن (اسم)","بن"],berlin:["برلين","بيرلين"],besserung:["تحسّن — Gute Besserung = شفاءً عاجلاً","بيسيرونغ"],bin:["أكون — ich bin (من sein)","بن"],bis:["حتى / إلى — bis Montag = إلى الإثنين","بيس"],bist:["تكون — du bist (من sein)","بيست"],bitte:["من فضلك / عفواً (على الشكر)","بيته"],brauche:["أحتاج — ich brauche (من brauchen)","براوخه"],brauchen:["يحتاج — Sie brauchen","براوخن"],brot:["الخبز (das Brot)","بروت"],
+danke:["شكراً","دانكه"],dann:["ثم / إذن","دان"],das:["هذا / ال (للمحايد)","داس"],dem:["ال (حالة الجر بعد neben: neben dem)","ديم"],der:["ال (للمذكر) — أو للمؤنث بعد neben: der Apotheke","دير"],deutschland:["ألمانيا","دويتشلاند"],dich:["ك (مفعول به: أنت) — ich rufe dich an","ديش"],die:["ال (للمؤنث والجمع)","دي"],dienstag:["الثلاثاء","دينستاغ"],dir:["لك — Und dir? = وأنت؟ / Wie geht's dir?","دير"],doktor:["دكتور","دوكتور"],dort:["هناك","دورت"],drei:["ثلاثة","دراي"],"dreißig":["ثلاثون","دراي-سيش"],"drüben":["هناك على الجهة الأخرى","دروبن"],du:["أنت (مفرد، غير رسمي)","دو"],
+ein:["أداة نكرة (مذكر/محايد): ein Wasser","آين"],eine:["أداة نكرة (مؤنث): eine Telefonnummer","آينه"],einen:["أداة نكرة للمذكر كمفعول به (Akkusativ): einen Kaffee","آينن"],einkaufen:["يتسوق (فعل منفصل)","آين-كاوفن"],entschuldigung:["عفواً / آسف","إنتشولديغونغ"],es:["هو/هي (للمحايد) — es gibt = يوجد","إس"],etwas:["شيء","إتفاس"],euro:["يورو","أويرو"],
+fieber:["حمى (das Fieber)","فيبر"],frau:["السيدة / امرأة","فراو"],"fünf":["خمسة","فونف"],
+gehen:["يذهب — Gehen Sie… = اذهب (أمر) / Gehen wir? = هل نذهب؟","غيين"],geht:["يذهب (er/sie/es) — Wie geht es dir? = كيف حالك","غيت"],"geht's":["اختصار geht es — Wie geht's? = كيف حالك؟","غيتس"],geradeaus:["مباشرة للأمام","غيراده-آوس"],gern:["بسرور / بكل سرور","غيرن"],gerne:["بسرور","غيرنه"],gestern:["أمس","غيستيرن"],gibt:["es gibt = يوجد (من geben)","غيبت"],gut:["جيد / بخير","غوت"],gute:["جيد (مع كلمة مؤنثة): Gute Besserung","غوته"],guten:["جيد (مع Tag/Morgen/Abend)","غوتن"],
+habe:["أملك / لدي — ich habe (من haben)","هابه"],haben:["يملك — Sie haben / wir haben","هابن"],hallo:["مرحباً","هالو"],hast:["تملك — du hast (من haben)","هاست"],hatte:["كان لدي — ich hatte (ماضي haben)","هاته"],"heiße":["اسمي — ich heiße (من heißen)","هايسه"],"heißen":["يُسمّى — Wie heißen Sie? = ما اسمك؟","هايسن"],"heißt":["يُسمّى (er/sie/es، أو du)","هايست"],helfen:["يساعد","هلفن"],herr:["السيد","هير"],heute:["اليوم","هويته"],
+ich:["أنا","إيش"],ihnen:["لكم / لك (رسمي) — Wie kann ich Ihnen helfen؟","إينن"],im:["في (in dem): im Bahnhof = داخل المحطة","إيم"],ist:["يكون — er/sie/es ist (من sein)","إيست"],
+ja:["نعم","يا"],jahre:["سنوات — Jahre alt = سنة من العمر","ياره"],jetzt:["الآن","ييتست"],jonas:["يوناس (اسم)","يوناس"],
+kaffee:["القهوة (der Kaffee)","كافيه"],kairo:["القاهرة","كايرو"],kann:["أستطيع / يستطيع — ich kann (من können)","كان"],kaufen:["يشتري","كاوفن"],kilo:["كيلو","كيلو"],klein:["كلاين (اسم عائلة)","كلاين"],komme:["آتي — ich komme (من kommen)","كومه"],kommst:["تأتي — du kommst","كومست"],kopfschmerzen:["صداع (die Kopfschmerzen)","كوبف-شميرتسن"],kosten:["يكلّف — kosten (جمع) ","كوستن"],kostet:["يكلّف — er/es kostet","كوستت"],krank:["مريض","كرانك"],kuchen:["كعكة (der Kuchen)","كوخن"],"können":["يستطيع — Können Sie…؟ = هل تستطيع؟","كونن"],
+lea:["ليا (اسم)","ليا"],links:["يسار","لينكس"],
+max:["ماكس (اسم)","ماكس"],medizin:["دواء","ميديتسين"],mich:["ني (مفعول به: أنا) — rufst du mich an","ميش"],montag:["الإثنين (der Montag)","مونتاغ"],morgen:["صباح (Guten Morgen) / غداً (Kann ich morgen…)","مورغن"],"möchte":["أريد — ich möchte (من möchten)","موشته"],"möchten":["يريد (بأدب) — Was möchten Sie؟","موشتن"],"müde":["متعب","موده"],"müssen":["يجب أن — Sie müssen","موسن"],
+neben:["بجانب","نيبن"],nehme:["آخذ — ich nehme (من nehmen)","نيمه"],nein:["لا","ناين"],nicht:["ليس / لا (للنفي)","نيشت"],noch:["ما زال / بعد — Schönen Tag noch! / noch etwas؟ = شيء آخر؟","نوخ"],nochmal:["مرة أخرى","نوخمال"],
+oh:["أوه","أوه"],pro:["لكل: pro Kilo = للكيلو","برو"],
+rechnung:["الفاتورة (die Rechnung)","ريشنونغ"],rechts:["يمين","ريشتس"],rufe:["أتصل — ich rufe… an (من anrufen)","روفه"],rufst:["تتصل — du rufst… an","روفست"],
+sara:["سارة (اسم)","سارا"],schlafen:["ينام","شلافن"],"schön":["جميل — Bitte schön = تفضل","شون"],"schönen":["جميل (مع Tag): Schönen Tag!","شونن"],sie:["أنتم/أنت (رسمي) أو هي/هم","زي"],siebzig:["سبعون","زيبتسيش"],sind:["نكون/يكونون/(Sie) تكون — wir/sie/Sie sind","زيند"],sonntag:["الأحد","زونتاغ"],super:["رائع","زوبر"],
+tag:["يوم — Guten Tag = يوم سعيد","تاغ"],tee:["الشاي (der Tee)","تيه"],telefonnummer:["رقم الهاتف (die Telefonnummer)","تيليفون-نومر"],teuer:["غالٍ","تويير"],toll:["رائع","تول"],tom:["توم (اسم)","توم"],trinken:["يشرب","ترينكن"],"tschüss":["وداعاً","تشوس"],
+und:["و","أونت"],viel:["كثير","فيل"],wann:["متى","فان"],war:["كنت / كان — ich war (ماضي sein)","فار"],was:["ماذا / ما","فاس"],wasser:["الماء (das Wasser)","فاسر"],wie:["كيف / كم — Wie alt؟ = كم العمر؟","في"],wieder:["مجدداً","فيدر"],wiedersehen:["لقاء ثانٍ — Auf Wiedersehen = إلى اللقاء","فيدر-زين"],wir:["نحن","فير"],wo:["أين","فو"],woher:["من أين","فوهير"],
+zeit:["وقت (die Zeit)","تسايت"],zu:["إلى / جداً — zu teuer = غالٍ جداً / zu kaufen = للشراء","تسو"],zum:["إلى / لـ (zu dem): Zeit zum Ausruhen = وقت للراحة","تسوم"],zwanzig:["عشرون","تسفانتسيغ"],zwei:["اثنان","تسفاي"],
+"ägypten":["مصر","إيغيبتن"],"äpfel":["التفاح (جمع Apfel)","إيبفل"]
+};
+const escA=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function wrapWords(line){
+  return line.text_de.split(/(\s+)/).map(w=>{
+    if(w===""||/^\s+$/.test(w)) return w;
+    const clean=w.replace(/[.,!?…:;"()]/g,"");
+    return `<span class="word" data-w="${escA(clean)}" onclick="showTooltip(event,this.dataset.w)">${w}</span>`;
+  }).join("");
+}
+function showTooltip(e,word){
+  document.querySelectorAll(".tooltip").forEach(t=>t.remove());
+  const key=word.toLowerCase(), voc=(currentDialogue&&currentDialogue.focusVocabulary||[]).find(v=>v.word.toLowerCase()===key);
+  const g=GLOSS[key], tip=document.createElement("div");
+  tip.className="tooltip ar"; tip.dir="rtl";
+  if(voc) tip.innerHTML=`<strong class="de ${voc.genderColorClass||""}">${voc.article?voc.article+" ":""}${voc.word}</strong><br>${voc.meaning_ar}<br><span style="color:var(--muted);font-size:11px">${voc.transliteration_ar}</span>`;
+  else if(g) tip.innerHTML=`<strong class="de">${word}</strong><br>${g[0]}<br><span style="color:var(--muted);font-size:11px">${g[1]}</span>`;
+  else tip.innerHTML=`<strong class="de">${word}</strong><br><span style="color:var(--muted)">لا توجد ترجمة لهذه الكلمة</span>`;
+  tip.insertAdjacentHTML("beforeend"," "+spk(word));
+  document.body.appendChild(tip);
+  tip.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-250))+"px";
+  tip.style.top=Math.min(e.clientY+16,window.innerHeight-130)+"px";
+  setTimeout(()=>document.addEventListener("click",function h(){tip.remove();document.removeEventListener("click",h);}),50);
+}
+
+function toggleOpt(key){ toggles[key] = !toggles[key]; render(); }
+
+// ---------- Conversation practice (word order + verb forms) ----------
+const PRON=["ich","du","er/sie/es","wir","ihr","sie/Sie"];
+const CONJ={
+ sein:{n:["bin","bist","ist","sind","seid","sind"],p:["war","warst","war","waren","wart","waren"]},
+ haben:{n:["habe","hast","hat","haben","habt","haben"],p:["hatte","hattest","hatte","hatten","hattet","hatten"]},
+ "heißen":{n:["heiße","heißt","heißt","heißen","heißt","heißen"]},
+ kommen:{n:["komme","kommst","kommt","kommen","kommt","kommen"]},
+ "möchten":{n:["möchte","möchtest","möchte","möchten","möchtet","möchten"]},
+ kosten:{n:["koste","kostest","kostet","kosten","kostet","kosten"]},
+ brauchen:{n:["brauche","brauchst","braucht","brauchen","braucht","brauchen"]},
+ gehen:{n:["gehe","gehst","geht","gehen","geht","gehen"]},
+ geben:{n:["gebe","gibst","gibt","geben","gebt","geben"]},
+ nehmen:{n:["nehme","nimmst","nimmt","nehmen","nehmt","nehmen"]},
+ "müssen":{n:["muss","musst","muss","müssen","müsst","müssen"]},
+ "können":{n:["kann","kannst","kann","können","könnt","können"]},
+ anrufen:{n:["rufe","rufst","ruft","rufen","ruft","rufen"]}
+};
+/* محادثات التدريب (جديدة ومختلفة عن محادثة الدرس): [المتكلم, الجملة بالتحديد, الترجمة] */
+const PCONV={
+d1:[["ben","Guten Tag, Anna!","يوم سعيد يا آنا!"],["anna","Guten Tag, Ben! Wie geht's dir? ~ Abend","يوم سعيد يا بن! كيف حالك؟"],["ben","Super, danke! Und dir?","ممتاز، شكراً! وأنت؟"],["anna","Auch gut, danke. Bis bald! ~ Morgen","بخير أيضاً، شكراً. أراك قريباً!"],["ben","Tschüss, Anna!","وداعاً يا آنا!"]],
+d2:[["tom","Guten Tag! Ich {heiße|heißen|ich} Tom. Und du?","يوم سعيد! اسمي توم. وأنت؟"],["sara","Ich {heiße|heißen|ich} Sara. Woher {kommst|kommen|du} du?","اسمي سارة. من أين أنت؟"],["tom","Ich {komme|kommen|ich} aus Berlin. Und du?","أنا من برلين. وأنت؟"],["sara","Ich {komme|kommen|ich} aus Kairo.","أنا من القاهرة."],["tom","Kairo? Das {ist|sein|das} schön!","القاهرة؟ هذا جميل!"],["sara","Danke! Tschüss, Tom!","شكراً! وداعاً يا توم!"]],
+d3:[["gast","Guten Tag! Ich {möchte|möchten|ich} einen Tee, bitte. ~ eine","يوم سعيد! أريد شاياً من فضلك."],["kellner","Gern! {Möchten|möchten|Sie} Sie auch einen Kuchen?","بكل سرور! هل تريدين كعكة أيضاً؟"],["gast","Ja, einen Kuchen bitte. Was {kostet|kosten|das} das?","نعم، كعكة من فضلك. كم سعر هذا؟"],["kellner","Der Tee {kostet|kosten|der Tee} drei Euro.","الشاي سعره ثلاثة يورو."],["gast","Gut, danke! Die Rechnung, bitte.","حسناً، شكراً! الفاتورة من فضلك."],["kellner","Bitte schön!","تفضلي!"]],
+d4:[["jonas","Guten Tag! Wie {heißen|heißen|Sie} Sie?","يوم سعيد! ما اسمك؟"],["frau_klein","Ich {heiße|heißen|ich} Klein. Wie alt {bist|sein|du} du?","اسمي كلاين. كم عمرك؟"],["jonas","Ich {bin|sein|ich} zwanzig Jahre alt. Und Sie?","عمري عشرون سنة. وأنتِ؟"],["frau_klein","Ich {bin|sein|ich} siebzig Jahre alt. {Hast|haben|du} du eine Telefonnummer?","عمري سبعون سنة. هل لديك رقم هاتف؟"],["jonas","Ja, ich {habe|haben|ich} eine Telefonnummer.","نعم، لدي رقم هاتف."],["frau_klein","Schön! Auf Wiedersehen!","جميل! إلى اللقاء!"]],
+d5:[["tourist","Entschuldigung, wo {ist|sein|die Apotheke} die Apotheke? ~ der","عفواً، أين الصيدلية؟"],["frau","{Gehen|gehen|Sie} Sie geradeaus und dann rechts.","اذهب مباشرة ثم يميناً."],["tourist","Geradeaus und dann rechts. Danke!","مباشرة ثم يميناً. شكراً!"],["frau","Die Apotheke {ist|sein|die Apotheke} neben dem Bahnhof.","الصيدلية بجانب المحطة."],["tourist","Super, danke schön!","رائع، شكراً جزيلاً!"],["frau","Bitte! Auf Wiedersehen!","عفواً! إلى اللقاء!"]],
+d6:[["verkaeufer","Guten Tag! Was {brauchen|brauchen|Sie} Sie?","يوم سعيد! ماذا تحتاجين؟"],["frau_ahmed","Ich {brauche|brauchen|ich} Brot und Äpfel. // Brot und Äpfel {brauche|brauchen|ich} ich.","أحتاج خبزاً وتفاحاً."],["verkaeufer","Die Äpfel {kosten|kosten|die Äpfel (جمع)} zwei Euro. Das Brot {kostet|kosten|das Brot} drei Euro.","التفاح بـ 2 يورو، والخبز بـ 3 يورو."],["frau_ahmed","Das {ist|sein|das} nicht teuer. Ich {nehme|nehmen|ich} das Brot.","هذا ليس غالياً. سآخذ الخبز."],["verkaeufer","Gern! Schönen Tag noch!","بكل سرور! نهاراً سعيداً!"]],
+d7:[["max","Hallo Lea! {Hast|haben|du} du am Montag Zeit?","مرحباً ليا! هل لديك وقت يوم الإثنين؟"],["lea","Ja, am Montag {habe|haben|ich} ich Zeit. Wann {rufst|anrufen|du} du mich an? // Ja, ich {habe|haben|ich} am Montag Zeit. Wann {rufst|anrufen|du} du mich an?","نعم، يوم الإثنين لدي وقت. متى ستتصل بي؟"],["max","Ich {rufe|anrufen|ich} dich am Sonntag an. // Am Sonntag {rufe|anrufen|ich} ich dich an. ~ Dienstag","سأتصل بك يوم الأحد."],["lea","Gut! {Gehen|gehen|wir} wir dann einkaufen?","جيد! هل نذهب للتسوق إذن؟"],["max","Ja, gerne! Bis Montag!","نعم بكل سرور! إلى الإثنين!"]],
+d8:[["arzt","Guten Tag! Wie {geht|gehen|es} es Ihnen?","يوم سعيد! كيف حالك؟"],["patient","Ich {war|sein|ich|p} gestern krank und {hatte|haben|ich|p} Fieber. // Gestern {war|sein|ich|p} ich krank und {hatte|haben|ich|p} Fieber.","كنت مريضاً أمس وكانت لدي حمى."],["arzt","{Können|können|Sie} Sie heute arbeiten?","هل تستطيع العمل اليوم؟"],["patient","Nein, ich {kann|können|ich} nicht arbeiten.","لا، لا أستطيع العمل."],["arzt","Dann {müssen|müssen|Sie} Sie viel schlafen. Gute Besserung!","إذن يجب أن تنام كثيراً. شفاءً عاجلاً!"],["patient","Danke, Herr Doktor. Auf Wiedersehen!","شكراً دكتور. إلى اللقاء!"]]
+};
+const PCONV2={
+d3:[[["kellner","Hallo! Was {möchten|möchten|Sie} Sie trinken?","مرحباً! ماذا تريدين أن تشربي؟"],["gast","Ich {möchte|möchten|ich} ein Wasser und einen Kaffee, bitte. ~ eine","أريد ماءً وقهوة من فضلك."],["kellner","Gern! Das {kostet|kosten|das} sieben Euro.","بكل سرور! هذا يكلف سبعة يورو."],["gast","Danke! Die Rechnung, bitte.","شكراً! الفاتورة من فضلك."],["kellner","Bitte schön! Tschüss!","تفضلي! وداعاً!"]]],
+d5:[[["tourist","Entschuldigung, {gibt|geben|es} es hier eine Apotheke?","عفواً، هل توجد صيدلية هنا؟"],["frau","Ja, {gehen|gehen|Sie} Sie geradeaus und dann links.","نعم، اذهب مباشرة ثم يساراً."],["tourist","Geradeaus und dann links. Wo {ist|sein|der Bahnhof} der Bahnhof?","مباشرة ثم يساراً. أين المحطة؟"],["frau","Der Bahnhof {ist|sein|der Bahnhof} dort rechts.","المحطة هناك على اليمين."],["tourist","Vielen Dank! Tschüss!","شكراً جزيلاً! وداعاً!"]]],
+d7:[[["lea","Hallo Max! {Hast|haben|du} du heute Zeit?","مرحباً ماكس! هل لديك وقت اليوم؟"],["max","Nein, heute {habe|haben|ich} ich keine Zeit. Wann {hast|haben|du} du Zeit?","لا، اليوم ليس لدي وقت. متى لديك وقت؟"],["lea","Am Dienstag {habe|haben|ich} ich Zeit. // Ich {habe|haben|ich} am Dienstag Zeit.","يوم الثلاثاء لدي وقت."],["max","Gut! Ich {rufe|anrufen|ich} dich am Dienstag an. // Am Dienstag {rufe|anrufen|ich} ich dich an.","جيد! سأتصل بك يوم الثلاثاء."],["lea","Super, bis Dienstag!","رائع، إلى الثلاثاء!"]]],
+d8:[[["patient","Guten Tag! Ich {habe|haben|ich} Kopfschmerzen.","يوم سعيد! لدي صداع."],["arzt","{Haben|haben|Sie} Sie auch Fieber?","هل لديك حمى أيضاً؟"],["patient","Nein, aber ich {war|sein|ich|p} gestern müde. // Nein, aber gestern {war|sein|ich|p} ich müde.","لا، لكنني كنت متعباً أمس."],["arzt","Sie {müssen|müssen|Sie} viel Wasser trinken.","يجب أن تشرب ماءً كثيراً."],["patient","Danke, Herr Doktor! Tschüss!","شكراً دكتور! وداعاً!"]]]
+};
+const lastC={};
+const convOf=d=>{const all=[PCONV[d.id],...(PCONV2[d.id]||[])]; let k=Math.floor(Math.random()*all.length); if(all.length>1&&k===lastC[d.id]) k=(k+1)%all.length; lastC[d.id]=k;
+  return all[k].map(([c,sp,ar])=>({speakerId:c,spec:sp,text_ar:ar,text_de:sp.split(" // ")[0].split(" ~ ")[0].replace(/\{([^|}]+)\|[^}]*\}/g,"$1")}));};
+let P=null;
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fb=(c,h)=>`<div class="feedback ${c} ar" dir="rtl" style="margin-top:10px">${h}</div>`;
+function parseSpec(sp){
+  const [s,xs]=sp.split(" ~ ");
+  const mk=str=>str.match(/\{[^}]*\}\S*|\S+/g).map(w=>{
+    const m=w.match(/^\{([^|]+)\|([^|]+)\|([^|}]*)(\|p)?\}(.*)$/);
+    return m?{verb:1,form:m[1],inf:m[2],why:m[3],p:!!m[4],trail:m[5],text:m[1]+m[5]}:{text:w};
+  });
+  const vars=s.split(" // ").map(mk),exp=vars[0];
+  const pool=exp.map(e=>e.verb?{label:e.inf,verb:1,inf:e.inf,p:e.p,trail:e.trail,up:e.form[0]!==e.form[0].toLowerCase()}:{label:e.text});
+  (xs?xs.split(","):[]).forEach(x=>pool.push({label:x}));
+  return {exp,vars,pool:shuffle(pool)};
+}
+const shown=(c,k)=>{const it=P.t.pool[c.pi];return it.verb?(it.up?cap(c.form):c.form)+it.trail:it.label;};
+const tbl=e=>`<div class="de" style="font-size:12px;color:var(--muted);margin-top:4px">${PRON.map((p,i)=>p+" "+CONJ[e.inf][e.p?"p":"n"][i]).join(" · ")}</div>`;
+const verbOpts=it=>shuffle([...new Set(CONJ[it.inf][it.p?"p":"n"])]);
+const lc=s=>String(s).toLowerCase();
+function pickVar(att){const t=P.t;let b=-1;t.vars.forEach(v=>{const n=att.filter((a,i)=>v[i]&&lc(a)===lc(v[i].text)).length;if(n>b){b=n;t.exp=v;}});}
+function missVerb(e){progress.verbs[e.inf+"|"+(e.p?1:0)]={box:0,due:Date.now()};saveProgress(progress);}
+function altsNote(){const t=P.t,cu=t.exp.map(e=>e.text).join(" "),o=t.vars.map(v=>v.map(e=>e.text).join(" ")).filter(s=>s!==cu);return o.length?`<div style="margin-top:6px">✨ ترتيب تاني صحيح: ${o.map(s=>`<b class="de">${s}</b>`).join(" · ")}</div>`:"";}
+const touch=()=>{P.t.status=null;P.t.msg="";};
+
+function startExercises(){ P={screen:"role"}; view.screen="exercises"; render(); }
+function pickRole(id){ P={screen:"play",L:convOf(currentDialogue),role:id,idx:0,right:0,missed:[],t:null,pick:null}; settle(); render(); }
+function settle(){
+  const L=P.L;
+  while(P.idx<L.length && L[P.idx].speakerId!==P.role) P.idx++;
+  if(P.idx>=L.length){
+    const total=L.filter(l=>l.speakerId===P.role).length, sc=Math.round(P.right/total*100);
+    progress.completed[currentDialogue.id]=true;
+    progress.scores[currentDialogue.id]=Math.max(sc,progress.scores[currentDialogue.id]||0);
+    (currentDialogue.focusVocabulary||[]).forEach(v=>{if(!progress.words[v.word])progress.words[v.word]={box:0,due:Date.now()+DAY};});
+    saveProgress(progress); P.screen="done"; P.score=sc; P.total=total; return;
+  }
+  P.t={...parseSpec(L[P.idx].spec),chosen:[],tries:0,hint:false,state:"build",status:null,msg:""};
+}
+function bubble(l,side){
+  const c=currentDialogue.characters.find(c=>c.id===l.speakerId);
+  return `<div class="chat-row ${side}"><div class="emoji">${c.avatarEmoji}</div><div class="chat-bubble ${side}"><div class="de">${wrapWords(l)} ${spk(l.text_de)}</div>${toggles.ar?`<div class="ar" style="font-size:13px;color:var(--muted);margin-top:4px">${l.text_ar}</div>`:""}</div></div>`;
+}
+function pickPool(i,at){
+  const t=P.t,it=t.pool[i]; if(t.state!=="build"||t.chosen.some(c=>c.pi===i)) return;
+  if(it.verb) P.pick={pi:i,k:-1,at:at==null?null:at,opts:verbOpts(it)}; else {t.chosen.splice(at==null?t.chosen.length:at,0,{pi:i});touch();}
+  render();
+}
+function tapPlaced(k){
+  const t=P.t,c=t.chosen[k]; if(t.state!=="build") return;
+  if(t.pool[c.pi].verb) P.pick={pi:c.pi,k,opts:verbOpts(t.pool[c.pi])}; else {t.chosen.splice(k,1);}
+  touch(); render();
+}
+function choose(f){ const {pi,k,at}=P.pick; if(k>=0) P.t.chosen[k].form=f; else P.t.chosen.splice(at==null?P.t.chosen.length:at,0,{pi,form:f}); P.pick=null; touch(); render(); }
+function removeAt(k){ P.t.chosen.splice(k,1); P.pick=null; touch(); render(); }
+function closePick(){ P.pick=null; render(); }
+function clearTurn(){ P.t.chosen=[]; touch(); render(); }
+function retryTurn(){ touch(); render(); }
+function hintTurn(){
+  const t=P.t; pickVar(t.chosen.map((c,k)=>shown(c,k)));
+  let i=t.chosen.findIndex((c,k)=>lc(shown(c,k))!==lc((t.exp[k]||{}).text)); if(i<0) i=t.chosen.length;
+  const e=t.exp[i]; if(!e) return;
+  const L=t.ha===i?Math.min((t.hl||0)+1,3):1; t.ha=i; t.hl=L;
+  const w=e.text.replace(/[.,!?]/g,""); let h;
+  if(e.verb) h=L===1?`فعل <b class="de">${e.inf}</b> — الفاعل: ${e.why}`:L===2?tbl(e):`<b class="de">${e.text}</b>`;
+  else h=L===1?`بتبدأ بحرف <b class="de">${w[0]}</b> (${w.length} حروف)`:L===2?`بتبدأ بـ <b class="de">${w.slice(0,2)}…</b>`:`<b class="de">${e.text}</b>`;
+  if(L===3) t.hint=true;
+  t.msg=fb("good",`💡 الكلمة رقم ${i+1}: ${h}${L<3?" <small>(اضغط تلميح تاني لتفاصيل أكتر)</small>":" (مش هتتحسب نقطة)"}`); render();
+}
+function notes(){ return P.t.exp.filter(e=>e.verb).map(e=>`<div style="margin-top:6px"><span class="de"><b>${e.inf}</b></span> مع «${e.why}» ← <b class="de">${e.form.toLowerCase()}</b>${tbl(e)}</div>`).join(""); }
+function checkTurn(){
+  const t=P.t,att=t.chosen.map((c,k)=>shown(c,k)); pickVar(att); const exp=t.exp.map(e=>e.text);
+  if(att.length<exp.length){ t.msg=fb("bad","كمّل الجملة — لسه ناقص كلمات."); render(); return; }
+  t.status=att.map((a,i)=>lc(a)===lc(exp[i]));
+  if(att.length===exp.length && t.status.every(Boolean)){ endTurn(true); return; }
+  t.tries++; const m=[];
+  if([...att].map(lc).sort().join("|")===[...exp].map(lc).sort().join("|")) m.push("الكلمات صح لكن ترتيبها غلط. الفعل غالباً بيكون في المركز التاني، وفي سؤال (نعم/لا) في الأول.");
+  t.exp.forEach(e=>{ if(!e.verb) return;
+    const c=t.chosen.find(c=>t.pool[c.pi].inf===e.inf&&t.pool[c.pi].p===e.p);
+    if(c&&c.form!==e.form.toLowerCase()&&(missVerb(e)||1)) m.push(`الفعل <b class="de">${e.inf}</b> مع «${e.why}» لازم يبقى <b class="de">${e.form.toLowerCase()}</b> مش <span class="de">${c.form}</span>.${tbl(e)}`); });
+  if(!m.length) m.push("في كلمات ناقصة أو زيادة، راجع الكلمات الحمرا.");
+  t.msg=fb("bad",m.join("<br>")+`<div class="row" style="margin-top:8px"><button class="btn secondary" onclick="retryTurn()">حاول تاني</button><button class="btn secondary" onclick="endTurn(false)">أظهر الإجابة</button></div>`);
+  render();
+}
+function endTurn(ok){
+  const t=P.t; pickVar(t.chosen.map((c,k)=>shown(c,k))); t.state="done";
+  if(ok&&t.tries===0&&!t.hint) P.right++; else P.missed.push(P.idx);
+  t.msg=fb(ok?"good":"bad",(ok?"✅ صح! ":"الإجابة الصحيحة: ")+`<span class="de"><b>${t.exp.map(e=>e.text).join(" ")}</b></span>`+notes()+altsNote()); render();
+}
+function nextTurn(){ P.idx++; settle(); render(); const c=document.getElementById("composer"); if(c&&c.scrollIntoView) c.scrollIntoView({block:"end"}); }
+function renderExercises(){
+  const d=currentDialogue,L=P.L||[],back=`<header><button class="topbar-btn" onclick="view.screen='${d.review?'home':'chat'}';render()">${d.review?'⟵ للخريطة':'⟵ رجوع للحوار'}</button><h1 class="ar">تدريب المحادثة</h1><span></span></header>`;
+  if(P.screen==="role"){
+    app.innerHTML=back+`<div class="ar" dir="rtl"><div class="card"><p class="section-title">اختار دورك</p><p style="color:var(--muted);font-size:14px">${d.review?'محطة مراجعة: محادثة جديدة على نفس كلمات المسار اللي عدّيت عليه.':'محادثة جديدة بنفس موضوع الدرس (غير محادثة الدرس).'} هتكمّل المحادثة بنفسك: رتّب كلمات ردّك، واختار الشكل الصحيح للفعل.</p>${d.characters.map(c=>`<button class="option-btn" onclick="pickRole('${c.id}')"><span class="emoji">${c.avatarEmoji}</span> ${c.name} — ${c.role_ar}</button>`).join("")}</div></div>`; return;
+  }
+  if(P.screen==="done"){
+    app.innerHTML=back+`<div class="card ar" dir="rtl" style="text-align:center"><div style="font-size:48px">${P.score>=60?"🎉":"💪"}</div><h2>${P.score>=60?"أحسنت! عدّيت المحطة":"محتاج 60% عشان تعدّي"}</h2><p>نتيجتك: <strong style="color:var(--good)">${P.score}%</strong> (${P.right}/${P.total} من أول محاولة وبدون تلميح)</p>${P.missed.length?`<div style="text-align:start;margin:10px 0"><p class="section-title">راجع الجمل دي</p>${P.missed.map(i=>`<div class="de" style="margin-bottom:4px">• ${L[i].text_de}</div>`).join("")}</div>`:""}<div class="row" style="justify-content:center"><button class="btn" onclick="pickRole('${P.role}')">إعادة</button><button class="btn secondary" onclick="startExercises()">غيّر الدور</button><button class="btn secondary" onclick="view.screen='home';render()">الرئيسية</button></div></div>`; return;
+  }
+  const t=P.t,line=L[P.idx],mine=L.map((l,i)=>l.speakerId===P.role?i:-1).filter(i=>i>=0);
+  const hist=L.slice(0,P.idx).map(l=>bubble(l,l.speakerId===P.role?"right":"left")).join("");
+  let bottom;
+  if(t.state==="done") bottom=bubble(line,"right")+`<div class="card">${t.msg}<button class="btn" style="width:100%;margin-top:10px" onclick="nextTurn()">${P.idx>=mine[mine.length-1]?"النتيجة":"التالي ▶"}</button></div>`;
+  else {
+    const placed=t.chosen.map((c,k)=>{const v=t.pool[c.pi].verb;return `<span class="chip de ${v?"verb ":""}${t.status?(t.status[k]?"ok":"bad"):""}" data-src="slot" data-i="${k}">${shown(c,k)}${v?"<small>✎</small>":""}</span>`;}).join("");
+    const bank=t.pool.map((it,i)=>`<span class="chip de ${it.verb?"verb ":""}${t.chosen.some(c=>c.pi===i)?"used":""}" data-src="pool" data-i="${i}">${it.label}${it.verb?`<small>فعل${it.p?" · ماضي":""}</small>`:""}</span>`).join("");
+    bottom=`<div class="card ar" dir="rtl" id="composer"><p class="section-title">🎤 دورك — قُل بالألمانية</p><div style="font-size:17px;font-weight:700;margin-bottom:10px">${line.text_ar}</div><div class="slot de" id="slot">${placed}</div><div class="row" style="direction:ltr">${bank}</div><div class="row" style="margin-top:12px"><button class="btn" onclick="checkTurn()">تحقق ✓</button><button class="btn secondary" onclick="hintTurn()">💡 تلميح</button><button class="btn secondary" onclick="clearTurn()">مسح</button></div>${t.msg}</div>`;
+  }
+  let sheet="";
+  if(P.pick){ const it=t.pool[P.pick.pi];
+    sheet=`<div class="sheet-bg" onclick="closePick()"></div><div class="sheet ar" dir="rtl"><div style="font-weight:700">اختار شكل الفعل: <span class="de">${it.inf}</span> <span class="badge">${it.p?"ماضي":"مضارع"}</span></div><div class="row" style="direction:ltr;margin:12px 0">${P.pick.opts.map(o=>`<button class="chip" onclick="choose('${o}')">${o}</button>`).join("")}</div>${P.pick.k>=0?`<button class="btn secondary" onclick="removeAt(${P.pick.k})">إزالة من الجملة</button>`:""}</div>`; }
+  app.innerHTML=back+`<div class="toggles ar" dir="rtl"><span class="toggle ${toggles.ar?"active":""}" onclick="toggleOpt('ar')">ترجمة عربي</span><span class="badge">جملة ${mine.indexOf(P.idx)+1}/${mine.length}</span></div><div class="card">${hist}${t.state==="done"?"":""}</div>${bottom}${sheet}`;
+}
+
+/* ---------- محطات المراجعة بين الدروس ---------- */
+Object.assign(GLOSS,{"leon":["ليون (اسم)","ليون"],"jan":["يان (اسم)","يان"],"lisa":["ليزا (اسم)","ليزا"],"emre":["إمره (اسم)","إمره"],"tobias":["توبياس (اسم)","توبياس"],"eva":["إيفا (اسم)","إيفا"],"yusuf":["يوسف (اسم)","يوسف"],"felix":["فيليكس (اسم)","فيليكس"],"elias":["إلياس (اسم)","إلياس"],"dein":["ـك (ملكية للمخاطَب، مذكر): dein Bruder","داين"],"deine":["ـك (ملكية للمخاطَب، مؤنث): deine Schwester","داينه"],"mein":["ـي (ملكية، مذكر): mein Bruder","ماين"],"meine":["ـي (ملكية، مؤنث/جمع): meine Familie","ماينه"],"er":["هو","إير"],"fünfzehn":["خمسة عشر","فونفتسين"],"zehn":["عشرة","تسين"],"fünfzig":["خمسون","فونفتسيش"],"sechs":["ستة","زيكس"],"sieben":["سبعة","زيبن"],"acht":["ثمانية","آخت"],"neun":["تسعة","نوين"],"wohnst":["تسكن — du wohnst (من wohnen)","فونست"],"wohne":["أسكن — ich wohne (من wohnen)","فونه"],"spreche":["أتكلم — ich spreche (من sprechen)","شبريشه"],"sprichst":["تتكلم — du sprichst (من sprechen)","شبريشست"],"stehst":["تقف/تستيقظ — du stehst… auf","شتيست"],"stehe":["أقف/أستيقظ — ich stehe… auf","شتيه"],"arbeite":["أعمل — ich arbeite (من arbeiten)","آربايته"],"arbeitest":["تعمل — du arbeitest","آربايتست"],"machst":["تفعل — du machst (من machen)","ماخست"],"spiele":["ألعب — ich spiele (من spielen)","شبيله"],"spielst":["تلعب — du spielst","شبيلست"],"lese":["أقرأ — ich lese (من lesen)","ليزه"],"liest":["تقرأ — du liest (من lesen)","ليست"],"schwimme":["أسبح — ich schwimme","شفيمه"],"fahre":["أسافر/أذهب بمركبة — ich fahre","فاره"],"fahren":["يسافر/يذهب بمركبة — Sie fahren","فارن"],"fährt":["يسير/يسافر — er/der Bus fährt","فيرت"],"in":["في / بعد (مدة): in Köln = في كولن، in fünf Minuten = بعد خمس دقائق","إن"],"köln":["كولن (مدينة)","كولن"],"münchen":["ميونخ (مدينة)","مونشن"],"hamburg":["هامبورغ (مدينة)","هامبورغ"],"wien":["فيينا (مدينة)","فين"],"deutsch":["الألمانية (لغة)","دويتش"],"englisch":["الإنجليزية (لغة)","إنغليش"],"türkisch":["التركية (لغة)","توركيش"],"arabisch":["العربية (لغة)","أرابيش"],"bisschen":["قليل — ein bisschen = قليلاً","بيسشن"],"von":["من / منذ — von neun bis fünf = من التاسعة إلى الخامسة","فون"],"um":["في (الساعة): um sieben Uhr","أوم"],"jeden":["كل (مع Tag): jeden Tag = كل يوم","يدن"],"stunde":["ساعة (مدة) — die Stunde","شتونده"],"samstag":["السبت","زامستاغ"],"minuten":["دقائق (جمع Minute)","مينوتن"],"hier":["هنا","هير"],"gleich":["حالاً / بعد قليل","غلايش"],"familie":["العائلة (die Familie)","فاميليه"],"schwester":["الأخت (die Schwester)","شفيستر"],"bruder":["الأخ (der Bruder)","برودر"],"wohnung":["الشقة (die Wohnung)","فونونغ"],"zimmer":["الغرفة (das Zimmer)","تسيمر"],"spät":["متأخر — Wie spät ist es؟ = كم الساعة؟","شبيت"],"uhr":["ساعة / الساعة (die Uhr)","أور"],"fußball":["كرة القدم (der Fußball)","فوسبال"],"buch":["الكتاب (das Buch)","بوخ"],"bücher":["كتب (جمع Buch)","بوشر"],"wohin":["إلى أين","فوهين"],"fahrkarte":["التذكرة (die Fahrkarte)","فاركارته"],"bus":["الباص (der Bus)","بوس"],lena:["لينا (اسم)","لينا"],paul:["باول (اسم)","باول"],julia:["يوليا (اسم)","يوليا"],ali:["علي (اسم)","علي"],emma:["إيما (اسم)","إيما"],tim:["تيم (اسم)","تيم"],weber:["فيبر (اسم عائلة)","فيبر"],mark:["مارك (اسم)","مارك"]});
+Object.assign(GLOSS,{geschwister:["الإخوة والأخوات","غيشفيستر"],"groß":["كبير","غروس"],"früh":["مبكراً","فرو"],spielen:["يلعب","شبيلن"],zusammen:["معاً","تسوزامن"]});
+const REVIEWS=[
+{id:"r1",review:1,emoji:"🌤️",title:{ar:"مراجعة: التحية",de:"Wiederholung: Begrüßung"},characters:[{id:"lena",name:"Lena",role_ar:"صديقة",avatarEmoji:"👩"},{id:"paul",name:"Paul",role_ar:"صديق",avatarEmoji:"🧑"}]},
+{id:"r2",review:1,emoji:"🤝",title:{ar:"مراجعة: التعارف",de:"Wiederholung: Kennenlernen"},characters:[{id:"julia",name:"Julia",role_ar:"طالبة",avatarEmoji:"👩‍🎓"},{id:"ali",name:"Ali",role_ar:"طالب",avatarEmoji:"🧑‍🎓"}]},
+{id:"r3",review:1,emoji:"🍰",title:{ar:"مراجعة: المقهى",de:"Wiederholung: Im Café"},characters:[{id:"emma",name:"Emma",role_ar:"نادلة",avatarEmoji:"🧑‍🍳"},{id:"ali",name:"Ali",role_ar:"زبون",avatarEmoji:"🧑"}]},
+{id:"r4",review:1,emoji:"📞",title:{ar:"مراجعة: العمر والهاتف",de:"Wiederholung: Alter & Telefon"},characters:[{id:"tim",name:"Tim",role_ar:"جار",avatarEmoji:"🧑"},{id:"weber",name:"Frau Weber",role_ar:"جارة",avatarEmoji:"👵"}]},
+{id:"r5",review:1,emoji:"🗺️",title:{ar:"مراجعة: الاتجاهات",de:"Wiederholung: Wegbeschreibung"},characters:[{id:"mark",name:"Mark",role_ar:"سائح",avatarEmoji:"🧳"},{id:"frau",name:"Frau Weber",role_ar:"سيدة",avatarEmoji:"👩"}]},
+{id:"r6",review:1,emoji:"🍎",title:{ar:"مراجعة: السوق",de:"Wiederholung: Supermarkt"},characters:[{id:"ahmed",name:"Frau Ahmed",role_ar:"زبونة",avatarEmoji:"👩"},{id:"verk",name:"Verkäufer",role_ar:"بائع",avatarEmoji:"🧑‍💼"}]},
+{id:"r7",review:1,emoji:"🛍️",title:{ar:"مراجعة: المواعيد",de:"Wiederholung: Termin"},characters:[{id:"lea",name:"Lea",role_ar:"صديقة",avatarEmoji:"👩"},{id:"max",name:"Max",role_ar:"صديق",avatarEmoji:"🧑"}]},
+{id:"r8",review:1,emoji:"🏁",title:{ar:"المحطة الأخيرة: مراجعة شاملة",de:"Abschlusswiederholung"},characters:[{id:"arzt",name:"Dr. Fischer",role_ar:"طبيب",avatarEmoji:"🧑‍⚕️"},{id:"pat",name:"Anna",role_ar:"مريضة",avatarEmoji:"👩"}]}
+];
+Object.assign(PCONV,{
+r1:[["lena","Hallo Paul! Guten Morgen!","مرحباً باول! صباح الخير!"],["paul","Guten Morgen, Lena! Wie geht's? ~ Tag","صباح الخير يا لينا! كيف حالك؟"],["lena","Gut, danke! Und dir?","بخير، شكراً! وأنت؟"],["paul","Auch gut, danke!","بخير أيضاً، شكراً!"],["lena","Tschüss, Paul! Bis bald!","وداعاً يا باول! أراك قريباً!"]],
+r2:[["julia","Hallo! Ich {heiße|heißen|ich} Julia. Wie {heißt|heißen|du} du?","مرحباً! اسمي يوليا. ما اسمك؟"],["ali","Hallo Julia! Ich {heiße|heißen|ich} Ali.","مرحباً يوليا! اسمي علي."],["julia","Woher {kommst|kommen|du} du, Ali?","من أين أنت يا علي؟"],["ali","Ich {komme|kommen|ich} aus Ägypten. Und du?","أنا من مصر. وأنتِ؟"],["julia","Ich {komme|kommen|ich} aus Deutschland. Schön!","أنا من ألمانيا. جميل!"],["ali","Tschüss, Julia!","وداعاً يا يوليا!"]],
+r3:[["emma","Guten Morgen! {Möchten|möchten|Sie} Sie einen Kaffee?","صباح الخير! هل تريد قهوة؟"],["ali","Ja, ich {möchte|möchten|ich} einen Kaffee und ein Wasser, bitte.","نعم، أريد قهوة وماءً من فضلك."],["emma","Gern! Das {kostet|kosten|das} fünf Euro.","بكل سرور! هذا يكلف خمسة يورو."],["ali","Gut, danke! Die Rechnung, bitte.","حسناً، شكراً! الفاتورة من فضلك."],["emma","Bitte schön! Tschüss!","تفضل! وداعاً!"]],
+r4:[["tim","Guten Morgen! Wie {heißen|heißen|Sie} Sie?","صباح الخير! ما اسمك؟"],["weber","Ich {heiße|heißen|ich} Weber. Wie alt {bist|sein|du} du, Tim?","اسمي فيبر. كم عمرك يا تيم؟"],["tim","Ich {bin|sein|ich} dreißig Jahre alt. {Haben|haben|Sie} Sie eine Telefonnummer?","عمري ثلاثون سنة. هل لديك رقم هاتف؟"],["weber","Ja, ich {habe|haben|ich} eine Telefonnummer. Und du?","نعم، لدي رقم هاتف. وأنت؟"],["tim","Ja, ich {habe|haben|ich} auch eine Telefonnummer. Tschüss!","نعم، لدي أنا أيضاً رقم هاتف. وداعاً!"],["weber","Tschüss, Tim!","وداعاً يا تيم!"]],
+r5:[["mark","Hallo! Wo {ist|sein|der Bahnhof} der Bahnhof, bitte?","مرحباً! أين المحطة من فضلك؟"],["frau","{Gehen|gehen|Sie} Sie links und dann geradeaus.","اذهب يساراً ثم مباشرة."],["mark","Links und dann geradeaus. Danke!","يساراً ثم مباشرة. شكراً!"],["frau","Der Bahnhof {ist|sein|der Bahnhof} neben der Apotheke. Bitte schön!","المحطة بجانب الصيدلية. على الرحب!"],["mark","Super! Tschüss!","رائع! وداعاً!"]],
+r6:[["ahmed","Guten Tag! {Haben|haben|Sie} Sie Äpfel?","يوم سعيد! هل لديكم تفاح؟"],["verk","Ja, gern! {Brauchen|brauchen|Sie} Sie auch Brot?","نعم بكل سرور! هل تحتاجين خبزاً أيضاً؟"],["ahmed","Ja, ich {brauche|brauchen|ich} Brot. Wie viel {kostet|kosten|das Brot} das Brot?","نعم، أحتاج خبزاً. كم يكلف الخبز؟"],["verk","Das Brot {kostet|kosten|das Brot} zwei Euro. Die Äpfel {kosten|kosten|die Äpfel (جمع)} drei Euro.","الخبز يكلف يورَين، والتفاح ثلاثة يورو."],["ahmed","Gut, ich {nehme|nehmen|ich} das. Danke!","حسناً، سآخذ هذا. شكراً!"],["verk","Schönen Tag noch!","نهاراً سعيداً!"]],
+r7:[["lea","Hallo Max! {Hast|haben|du} du am Dienstag Zeit?","مرحباً ماكس! هل لديك وقت يوم الثلاثاء؟"],["max","Ja, am Dienstag {habe|haben|ich} ich Zeit. Wann {gehen|gehen|wir} wir einkaufen? // Ja, ich {habe|haben|ich} am Dienstag Zeit. Wann {gehen|gehen|wir} wir einkaufen?","نعم، يوم الثلاثاء لدي وقت. متى نذهب للتسوق؟"],["lea","Am Sonntag. Ich {rufe|anrufen|ich} dich an.","يوم الأحد. سأتصل بك."],["max","Gut, bis Sonntag! Tschüss!","حسناً، إلى الأحد! وداعاً!"]],
+r8:[["arzt","Guten Morgen! Wie {geht|gehen|es} es Ihnen?","صباح الخير! كيف حالك؟"],["pat","Ich {war|sein|ich|p} gestern müde und {hatte|haben|ich|p} Kopfschmerzen. // Gestern {war|sein|ich|p} ich müde und {hatte|haben|ich|p} Kopfschmerzen.","كنت متعبة أمس وكان لدي صداع."],["arzt","{Haben|haben|Sie} Sie auch jetzt Kopfschmerzen?","هل لديك صداع الآن أيضاً؟"],["pat","Nein, danke. Ich {brauche|brauchen|ich} Wasser.","لا، شكراً. أحتاج ماءً."],["arzt","Sie {müssen|müssen|Sie} viel schlafen. Gute Besserung!","يجب أن تنامي كثيراً. شفاءً عاجلاً!"],["pat","Danke! Ich {kann|können|ich} morgen wieder arbeiten. Tschüss!","شكراً! أستطيع العمل غداً من جديد. وداعاً!"]]
+});
+function openReview(id){ currentDialogue=REVIEWS.find(r=>r.id===id); startExercises(); }
+
+
+/* ---------- مراجعات المحطات الجديدة ---------- */
+Object.assign(CONJ,{
+ wohnen:{n:["wohne","wohnst","wohnt","wohnen","wohnt","wohnen"]},
+ sprechen:{n:["spreche","sprichst","spricht","sprechen","sprecht","sprechen"]},
+ aufstehen:{n:["stehe","stehst","steht","stehen","steht","stehen"]},
+ arbeiten:{n:["arbeite","arbeitest","arbeitet","arbeiten","arbeitet","arbeiten"]},
+ machen:{n:["mache","machst","macht","machen","macht","machen"]},
+ spielen:{n:["spiele","spielst","spielt","spielen","spielt","spielen"]},
+ lesen:{n:["lese","liest","liest","lesen","lest","lesen"]},
+ fahren:{n:["fahre","fährst","fährt","fahren","fahrt","fahren"]}
+});
+REVIEWS.find(r=>r.id==="r8").title={ar:"مراجعة: الصحة",de:"Wiederholung: Gesundheit"}; REVIEWS.find(r=>r.id==="r8").emoji="💊";
+REVIEWS.push(
+{id:"r9",review:1,emoji:"👪",title:{ar:"مراجعة: العائلة",de:"Wiederholung: Familie"},characters:[CH("nina","Nina","صديقة","👩"),CH("tobias","Tobias","صديق","🧑")]},
+{id:"r10",review:1,emoji:"🗣️",title:{ar:"مراجعة: السكن واللغات",de:"Wiederholung: Wohnen"},characters:[CH("sofia","Sofia","طالبة","👩‍🎓"),CH("yusuf","Yusuf","طالب","🧑‍🎓")]},
+{id:"r11",review:1,emoji:"🕖",title:{ar:"مراجعة: الوقت واليوم",de:"Wiederholung: Uhrzeit"},characters:[CH("hannah","Hannah","زميلة","👩"),CH("felix","Felix","زميل","🧑")]},
+{id:"r12",review:1,emoji:"🏊",title:{ar:"مراجعة: الهوايات",de:"Wiederholung: Hobbys"},characters:[CH("zoe","Zoe","صديقة","👩"),CH("elias","Elias","صديق","🧑")]},
+{id:"r13",review:1,emoji:"🏁",title:{ar:"المحطة الأخيرة: مراجعة شاملة",de:"Abschlusswiederholung"},characters:[CH("jule","Jule","راكبة","👩"),CH("bus","Busfahrer","سائق","🧑‍✈️")]}
+);
+Object.assign(PCONV,{
+d9:[["jan","Hallo Lisa! {Hast|haben|du} du Geschwister?","مرحباً ليزا! هل لديك إخوة؟"],["lisa","Ja, ich {habe|haben|ich} eine Schwester. Sie {heißt|heißen|sie} Anna.","نعم، لدي أخت. اسمها آنا."],["jan","Wie alt {ist|sein|sie} sie?","كم عمرها؟"],["lisa","Sie {ist|sein|sie} zehn Jahre alt. Und du?","عمرها عشر سنوات. وأنت؟"],["jan","Ich {habe|haben|ich} einen Bruder. Er {heißt|heißen|er} Max.","لدي أخ. اسمه ماكس."],["lisa","Schön! Tschüss, Jan!","جميل! وداعاً يا يان!"]],
+d10:[["clara","Hallo Emre! Wo {wohnst|wohnen|du} du?","مرحباً إمره! أين تسكن؟"],["emre","Ich {wohne|wohnen|ich} in Köln. {Wohnst|wohnen|du} du auch in Köln?","أسكن في كولن. هل تسكنين في كولن أيضاً؟"],["clara","Nein, ich {wohne|wohnen|ich} in Berlin. Meine Wohnung ist groß.","لا، أسكن في برلين. شقتي كبيرة."],["emre","Toll! {Sprichst|sprechen|du} du Deutsch?","رائع! هل تتكلمين الألمانية؟"],["clara","Ja, ich {spreche|sprechen|ich} Deutsch und Englisch.","نعم، أتكلم الألمانية والإنجليزية."],["emre","Super! Tschüss!","رائع! وداعاً!"]],
+d11:[["karin","Entschuldigung, wie spät {ist|sein|es} es?","عفواً، كم الساعة؟"],["david","Es {ist|sein|es} neun Uhr.","الساعة التاسعة."],["karin","Danke! Wann {stehst|aufstehen|du} du auf?","شكراً! متى تستيقظ؟"],["david","Ich {stehe|aufstehen|ich} um sechs Uhr auf. // Um sechs Uhr {stehe|aufstehen|ich} ich auf.","أستيقظ في السادسة."],["karin","Und wann {arbeitest|arbeiten|du} du?","ومتى تعمل؟"],["david","Ich {arbeite|arbeiten|ich} von acht bis fünf.","أعمل من الثامنة إلى الخامسة."]],
+d12:[["mia","Was {machst|machen|du} du gern, Leon?","ماذا تحب أن تفعل يا ليون؟"],["leon","Ich {spiele|spielen|ich} gern Fußball. // Gern {spiele|spielen|ich} ich Fußball.","ألعب كرة القدم بسرور."],["mia","Ich {lese|lesen|ich} gern. {Liest|lesen|du} du auch?","أحب القراءة. هل تقرأ أنت أيضاً؟"],["leon","Ja, ich {lese|lesen|ich} am Abend.","نعم، أقرأ في المساء."],["mia","Super! Wir {spielen|spielen|wir} am Samstag zusammen.","رائع! نلعب معاً يوم السبت."],["leon","Gern! Bis Samstag!","بكل سرور! إلى السبت!"]],
+d13:[["fahrer","Guten Tag! Wohin {fahren|fahren|Sie} Sie?","يوم سعيد! إلى أين تسافرين؟"],["ina","Ich {fahre|fahren|ich} zum Bahnhof. Eine Fahrkarte, bitte.","أذهب إلى المحطة. تذكرة من فضلك."],["fahrer","Das {kostet|kosten|das} zwei Euro.","هذا يكلف يورو اثنين."],["ina","Hier, bitte. Wann {fährt|fahren|der Bus} der Bus?","تفضل. متى يسير الباص؟"],["fahrer","Der Bus {fährt|fahren|der Bus} in fünf Minuten.","الباص يسير بعد خمس دقائق."],["ina","Danke! Tschüss!","شكراً! وداعاً!"]],
+r9:[["nina","Hallo Tobias! {Hast|haben|du} du eine Familie hier?","مرحباً توبياس! هل لديك عائلة هنا؟"],["tobias","Ja, ich {habe|haben|ich} eine Schwester und einen Bruder.","نعم، لدي أخت وأخ."],["nina","Wie {heißen|heißen|sie} sie?","ما اسماهما؟"],["tobias","Meine Schwester {heißt|heißen|sie} Eva. Mein Bruder {heißt|heißen|er} Tim.","أختي اسمها إيفا. أخي اسمه تيم."],["nina","Wie alt {ist|sein|er} dein Bruder?","كم عمر أخيك؟"],["tobias","Er {ist|sein|er} zwanzig Jahre alt. Tschüss!","عمره عشرون سنة. وداعاً!"]],
+r10:[["sofia","Hallo Yusuf! Wo {wohnst|wohnen|du} du?","مرحباً يوسف! أين تسكن؟"],["yusuf","Ich {wohne|wohnen|ich} in Hamburg. Meine Wohnung ist klein.","أسكن في هامبورغ. شقتي صغيرة."],["sofia","Ich {wohne|wohnen|ich} in Wien. Ich {habe|haben|ich} drei Zimmer.","أسكن في فيينا. لدي ثلاث غرف."],["yusuf","Toll! {Sprichst|sprechen|du} du Deutsch?","رائع! هل تتكلمين الألمانية؟"],["sofia","Ja, und ich {spreche|sprechen|ich} auch Arabisch.","نعم، وأتكلم العربية أيضاً."]],
+r11:[["hannah","Guten Morgen, Felix! Wie spät {ist|sein|es} es?","صباح الخير فيليكس! كم الساعة؟"],["felix","Es {ist|sein|es} sieben Uhr. Ich {stehe|aufstehen|ich} jetzt auf.","الساعة السابعة. أستيقظ الآن."],["hannah","Wann {arbeitest|arbeiten|du} du?","متى تعمل؟"],["felix","Ich {arbeite|arbeiten|ich} um neun Uhr. // Um neun Uhr {arbeite|arbeiten|ich} ich.","أعمل في التاسعة."],["hannah","Gut, bis heute Abend! Tschüss!","حسناً، إلى المساء! وداعاً!"]],
+r12:[["zoe","Hallo Elias! Was {machst|machen|du} du am Samstag?","مرحباً إلياس! ماذا ستفعل يوم السبت؟"],["elias","Ich {spiele|spielen|ich} Fußball. {Spielst|spielen|du} du auch gern?","ألعب كرة القدم. هل تحبين اللعب أيضاً؟"],["zoe","Nein, ich {lese|lesen|ich} gern. Ich {lese|lesen|ich} ein Buch.","لا، أحب القراءة. أقرأ كتاباً."],["elias","Schön! {Liest|lesen|du} du jeden Tag?","جميل! هل تقرئين كل يوم؟"],["zoe","Ja, am Abend. Tschüss!","نعم، في المساء. وداعاً!"]],
+r13:[["bus","Guten Tag! Wohin {fahren|fahren|Sie} Sie?","يوم سعيد! إلى أين تسافرين؟"],["jule","Ich {fahre|fahren|ich} zum Bahnhof. Ich {brauche|brauchen|ich} eine Fahrkarte.","أذهب إلى المحطة. أحتاج تذكرة."],["bus","Das {kostet|kosten|das} drei Euro.","هذا يكلف ثلاثة يورو."],["jule","Gut, ich {nehme|nehmen|ich} die Fahrkarte. Danke!","حسناً، سآخذ التذكرة. شكراً!"],["bus","Bitte schön! Der Bus {fährt|fahren|der Bus} gleich. Tschüss!","على الرحب! الباص يسير الآن. وداعاً!"]]
+});
+
+/* ---------- سحب الكلمات بالإصبع ---------- */
+let drag=null;
+document.addEventListener("pointerdown",e=>{
+  const c=e.target.closest&&e.target.closest(".chip[data-src]"); if(!c||!P||!P.t||P.t.state!=="build"||P.pick) return;
+  drag={src:c.dataset.src,i:+c.dataset.i,x:e.clientX,y:e.clientY,moved:false,ghost:null,el:c};
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag) return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8) return;
+  drag.moved=true;
+  if(!drag.ghost){ const g=drag.el.cloneNode(true); g.className="chip de ghost"; document.body.appendChild(g); drag.ghost=g; drag.el.style.opacity=.3; }
+  drag.ghost.style.left=(e.clientX-24)+"px"; drag.ghost.style.top=(e.clientY-24)+"px";
+});
+function endDrag(e,cancel){
+  if(!drag) return; const d=drag; drag=null; if(d.ghost) d.ghost.remove();
+  if(cancel){ render(); return; }
+  if(!d.moved){ if(d.src==="pool") pickPool(d.i); else tapPlaced(d.i); return; }
+  const ch=P.t.chosen, slot=document.getElementById("slot"), r=slot.getBoundingClientRect();
+  const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-24&&e.clientY<=r.bottom+24;
+  let at=0;
+  slot.querySelectorAll(".chip").forEach(c=>{
+    if(d.src==="slot"&&+c.dataset.i===d.i) return; const q=c.getBoundingClientRect();
+    if(q.bottom<e.clientY||(e.clientY>=q.top&&(q.left+q.right)/2<e.clientX)) at++;
+  });
+  if(d.src==="slot"){ const [c]=ch.splice(d.i,1); if(inside) ch.splice(at,0,c); touch(); render(); }
+  else if(inside) pickPool(d.i,at); else render();
+}
+document.addEventListener("pointerup",e=>endDrag(e,false));
+document.addEventListener("pointercancel",e=>endDrag(e,true));
+
+/* ---------- مراجعة الأخطاء + التكرار المتباعد ---------- */
+const dueKeys=o=>Object.keys(o).filter(k=>o[k].due<=Date.now());
+const dueCount=()=>dueKeys(progress.verbs).filter(k=>CONJ[k.split("|")[0]]).length+dueKeys(progress.words).filter(w=>VOCAB[w]).length;
+let R=null;
+function startDrill(){
+  const items=[];
+  dueKeys(progress.verbs).forEach(k=>{const [inf,p]=k.split("|"); if(CONJ[inf]) items.push({kind:"verb",key:k,inf,p:p==="1"});});
+  dueKeys(progress.words).forEach(w=>{ if(VOCAB[w]) items.push({kind:"word",key:w}); });
+  if(!items.length) return;
+  R={items:shuffle(items).slice(0,10),idx:0,right:0,done:false,ans:null}; mkQ(); view.screen="drill"; render();
+}
+function mkQ(){
+  const it=R.items[R.idx];
+  if(it.kind==="verb"){ const f=CONJ[it.inf][it.p?"p":"n"], i=Math.floor(Math.random()*6); it.q=`${PRON[i]} — <b>${it.inf}</b>${it.p?" (ماضي)":""}`; it.correct=f[i]; it.opts=shuffle([...new Set(f)]); }
+  else { const v=VOCAB[it.key], oth=shuffle(Object.values(VOCAB).filter(o=>o.meaning_ar!==v.meaning_ar)).slice(0,2);
+    it.q=`<span class="${v.genderColorClass}">${v.article?v.article+" ":""}${v.word}</span>`; it.correct=v.meaning_ar; it.opts=shuffle([v,...oth].map(o=>o.meaning_ar)); }
+}
+function answerDrill(o){
+  if(R.ans!=null) return; const it=R.items[R.idx]; R.ans=o; const ok=o===it.correct; if(ok) R.right++;
+  const tb=it.kind==="verb"?progress.verbs:progress.words, s=tb[it.key]||{box:0};
+  s.box=ok?Math.min(s.box+1,5):0; s.due=Date.now()+DAY*GAPS[s.box]; tb[it.key]=s; saveProgress(progress); render();
+}
+function nextDrill(){ R.idx++; R.ans=null; if(R.idx>=R.items.length) R.done=true; else mkQ(); render(); }
+function renderDrill(){
+  const back=`<header><button class="topbar-btn" onclick="view.screen='home';render()">⟵ للخريطة</button><h1 class="ar">مراجعة اليوم</h1><span></span></header>`;
+  if(R.done){ app.innerHTML=back+`<div class="card ar" dir="rtl" style="text-align:center"><div style="font-size:48px">🔁</div><h2>خلصت المراجعة!</h2><p>${R.right}/${R.items.length} صح</p><button class="btn" onclick="view.screen='home';render()">للخريطة</button></div>`; return; }
+  const it=R.items[R.idx];
+  app.innerHTML=back+`<div class="card"><p class="ar section-title" dir="rtl">${it.kind==="verb"?"اختار الشكل الصح للفعل":"اختار المعنى الصح"} · ${R.idx+1}/${R.items.length}</p><p class="de" style="font-size:20px">${it.q}</p>${it.opts.map(o=>`<button class="option-btn ${it.kind==="verb"?"de":"ar"} ${R.ans!=null?(o===it.correct?"correct":o===R.ans?"wrong":""):""}" data-o="${escA(o)}" onclick="answerDrill(this.dataset.o)">${o}</button>`).join("")}${R.ans!=null?`<button class="btn" style="width:100%;margin-top:6px" onclick="nextDrill()">${R.idx+1>=R.items.length?"النتيجة":"التالي ▶"}</button>`:""}</div>`;
+}
+
+/* ---------- نسخ احتياطي ---------- */
+const backupHtml=()=>`<details class="card ar" dir="rtl" style="margin-top:14px"><summary>💾 حفظ تقدمك ونقله لجهاز تاني</summary><p style="font-size:13px;color:var(--muted)">انسخ النص واحفظه. على جهاز تاني الصقه هنا واضغط استيراد.</p><textarea id="bk" rows="5" style="width:100%;background:var(--panel2);color:var(--text);border:1px solid #3a3f6a;border-radius:8px;direction:ltr">${escA(JSON.stringify(progress))}</textarea><div class="row" style="margin-top:8px"><button class="btn secondary" onclick="copyBk()">نسخ</button><button class="btn" onclick="importBk()">استيراد</button></div><div id="bkmsg" style="font-size:13px;margin-top:6px"></div></details>`;
+function copyBk(){ const t=document.getElementById("bk"); t.select(); try{ navigator.clipboard.writeText(t.value); }catch(e){ document.execCommand("copy"); } document.getElementById("bkmsg").textContent="تم النسخ ✓"; }
+function importBk(){
+  try{ const p=JSON.parse(document.getElementById("bk").value); if(!p||typeof p.completed!=="object") throw 0; progress=normP(p); saveProgress(progress); render(); }
+  catch(e){ document.getElementById("bkmsg").textContent="النص ده مش صالح للاستيراد."; }
+}
+
+const dayKey=b=>{const d=new Date();d.setDate(d.getDate()-b);return d.toDateString();};
+function streak(){let i=progress.days.includes(dayKey(0))?0:1,n=0;while(progress.days.includes(dayKey(i++)))n++;return n;}
+const spk=t=>`<button class="spk" aria-label="اسمع" data-say="${escA(t)}">🔊</button>`;
+function speakDe(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest(".spk");if(b){e.stopPropagation();speakDe(b.dataset.say);}},true);
+function nextLine(){chatRevealIndex++;render();const r=document.querySelectorAll(".chat-row");const last=r[r.length-1];if(last){last.scrollIntoView({block:"center"});speakDe(currentDialogue.lines[chatRevealIndex].text_de);}}
+function renderDict(){
+  app.innerHTML=`<header><button class="topbar-btn" onclick="view.screen='home';render()">⟵ للخريطة</button><h1 class="ar">القاموس</h1><span></span></header><input id="q" class="ar" dir="auto" placeholder="ابحث بالألماني أو بالعربي" aria-label="بحث"><div id="res"></div>`;
+  const q=document.getElementById("q"),show=()=>{const x=q.value.trim().toLowerCase();document.getElementById("res").innerHTML=Object.entries(GLOSS).filter(([k,v])=>k.includes(x)||v[0].includes(x)).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([k,v])=>`<div class="vocab-card"><div><b class="de">${k}</b> ${spk(k)}<div style="font-size:12px;color:var(--muted)">${v[1]}</div></div><div class="ar" dir="rtl">${v[0]}</div></div>`).join("")||'<p class="ar" dir="rtl">مفيش نتيجة، جرّب كلمة تانية.</p>';};
+  q.oninput=show;show();
+}
+// keyboard access for clickable non-buttons
+const a11y=()=>app.querySelectorAll("[onclick]:not(button):not([tabindex])").forEach(e=>{e.tabIndex=0;e.setAttribute("role","button");});
+new MutationObserver(a11y).observe(app,{childList:true,subtree:true});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches('[role="button"]')){e.preventDefault();e.target.click();}});
+
+render();
+</script>
+<style>
+#go3d{display:none;width:100%;margin-bottom:10px;border:0;border-radius:12px;padding:12px;background:#ffd166;color:#1b1530;font:700 15px Cairo,sans-serif;cursor:pointer}
+#st{position:fixed;inset:0;z-index:50;display:none;background:#0b1026;color:#fff}
+#st canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#st .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
+#st button{border:0;border-radius:99px;padding:9px 14px;background:#ffffff22;color:#fff;font:700 14px Cairo,sans-serif}
+#st .bx{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;background:#171b2eee;border-radius:20px;padding:14px;text-align:center;max-height:46%;overflow:auto}
+#st .w{display:inline-block;background:none;padding:2px 4px;font-size:21px}
+#st .row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#st .hid{filter:blur(7px)}
+</style>
+<button id="go3d" dir="rtl">🎭 مسرح <bdi>3D</bdi></button>
+<div id="st" role="dialog" aria-label="المسرح ثلاثي الأبعاد">
+ <div class="top" dir="rtl"><button id="x3">خروج</button><button id="role3"></button></div>
+ <div class="bx"><b id="who3"></b><div id="de3" dir="ltr"></div><div id="ar3" dir="rtl"></div><div id="tip3" dir="rtl" style="color:#ffd166;min-height:22px"></div>
+  <div class="row" dir="rtl"><button id="prev3">السابق</button><button id="say3">🔊 اسمع</button><button id="slow3">🐢 ببطء</button><button id="next3">التالي</button></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), st=$("st"), go=$("go3d");
+let R,S,C,d,i=0,me=-1,people=[],talk=0,raf,rot=0,px=null,shown=false;
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+function mesh(g,c,x,y,z,p){const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);(p||S).add(m);return m;}
+const ball=(r,c,x,y,z,p)=>mesh(new THREE.SphereGeometry(r,24,18),c,x,y,z,p);
+const cyl=(a,b,h,c,x,y,z,p)=>mesh(new THREE.CylinderGeometry(a,b,h,24),c,x,y,z,p);
+const box=(w,h,l,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,l),c,x,y,z,p);
+function person(c,k){
+  const g=new THREE.Group(), skin=k?0xc98e68:0xf0bd96, shirt=k?0x34d399:0xfb7185;
+  cyl(.28,.48,1.2,shirt,0,.95,0,g);
+  [-.18,.18].forEach(x=>cyl(.11,.11,.4,0x2a2f52,x,.2,0,g));
+  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.34,1.45,0);cyl(.08,.08,.7,shirt,0,-.32,0,a);ball(.11,skin,0,-.7,0,a);a.rotation.z=s*.25;g.add(a);return a;});
+  const h=new THREE.Group();h.position.y=1.95;g.add(h);
+  ball(.42,skin,0,0,0,h);
+  ball(.45,k?0x2b1d16:0x8a4b24,0,.1,-.09,h);
+  [-.14,.14].forEach(x=>ball(.05,0x111122,x,.05,.4,h));
+  const mouth=ball(.08,0x6b1f2a,0,-.17,.38,h);mouth.scale.set(1.3,.25,.5);
+  g.position.x=k?1.05:-1.05;g.rotation.y=k?-.55:.55;S.add(g);
+  return {g,h,mouth,arms,id:c.id};
+}
+function scenery(){
+  const col=new THREE.Color(d.setting.themeColor), loc=(d.setting.location||"").toLowerCase();
+  S.background=col.clone().multiplyScalar(.22);S.fog=new THREE.Fog(S.background,9,20);
+  S.add(new THREE.HemisphereLight(0xffffff,0x303050,.85));
+  const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(3,6,5);S.add(l);
+  cyl(3.4,3.6,.3,col.clone().multiplyScalar(.55),0,-.16,0);
+  if(/caf|rest|küche|haus|wohn|zimmer/.test(loc)){cyl(.6,.6,.08,0x9a6b43,0,.85,-.3);cyl(.07,.2,.85,0x553a28,0,.42,-.3);[-.2,.2].forEach(x=>cyl(.09,.07,.18,0xffffff,x,.98,-.3));}
+  else if(/markt|laden|geschäft|bäck/.test(loc)){box(2,.8,.6,0x9a6b43,0,.4,-1.2);[0xfb7185,0xffd166,0x34d399,0xfb923c,0xfb7185].forEach((c,n)=>ball(.17,c,-.7+n*.35,.96,-1.2));box(2.4,.15,1,col,0,2.7,-1.3);}
+  else if(/uni|schule|büro|kurs/.test(loc)){box(3,1.6,.1,0x1d4b3a,0,1.9,-1.9);[0xffd166,0x38bdf8,0xfb7185].forEach((c,n)=>box(.25,.75,.5,c,1.9+n*.28,.38,-1));}
+  else {[-2.4,2.3,-1,1.2].forEach((x,n)=>{const z=n<2?-.8:-2.2;cyl(.1,.14,1,0x6b4a32,x,.5,z);ball(.55,0x2f9e6e,x,1.35,z);});ball(.35,0xffd166,2,3.6,-3);}
+}
+const who=l=>d.characters.findIndex(c=>c.id===l.speakerId);
+function show(){
+  const l=d.lines[i], c=d.characters[who(l)]||{name:""}, mine=who(l)===me;
+  $("who3").textContent=c.name+" "+(i+1)+"/"+d.lines.length;
+  $("de3").replaceChildren(...l.text_de.split(" ").map(w=>{
+    const b=document.createElement("button");b.className="w";b.textContent=w;
+    b.onclick=()=>{const n=w.replace(/[.,!?]/g,"").toLowerCase();
+      const v=d.focusVocabulary.find(v=>v.word.toLowerCase().replace(/[?.!]/g,"").split(" ").includes(n))||VOCAB[w.replace(/[.,!?]/g,"")];const gl=GLOSS[n];
+      $("tip3").textContent=v?v.word+": "+v.meaning_ar:gl?w+": "+gl[0]:l.literalTranslation_ar||"";const e=example(w.replace(/[.,!?]/g,""));if(e)$("tip3").textContent+=" | مثال: "+e[0]+" = "+e[1];speak(w,.7);};
+    return b;}));
+  const hide=mine&&!shown;
+  $("de3").className=hide?"hid":"";
+  $("ar3").textContent=l.text_ar;
+  $("tip3").textContent=hide?"دورك! قولها بالألماني، وبعدين دوس «اسمع»":"";
+  $("role3").textContent=me<0?"🎙️ مثّل دور: اتفرج بس":"🎙️ دورك: "+d.characters[me].name;
+}
+function speak(t,rate){
+  talk=performance.now()+t.length*90/rate;
+  try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=rate;
+    const v=s.getVoices().find(v=>v.lang.startsWith("de"));if(v)u.voice=v;
+    const id=talk;u.onend=()=>{if(talk===id)talk=0};s.speak(u);}catch(e){}
+}
+const say=r=>{shown=true;$("de3").className="";speak(d.lines[i].text_de,r);};
+function move(n){i=(i+n+d.lines.length)%d.lines.length;shown=false;talk=0;try{speechSynthesis.cancel()}catch(e){}show();if(who(d.lines[i])!==me)say(.95);}
+function loop(t){
+  raf=requestAnimationFrame(loop);
+  const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
+  const sp=who(d.lines[i]), dist=Math.max(5.4,4/C.aspect);
+  people.forEach((p,k)=>{const on=k===sp&&t<talk;
+    p.mouth.scale.y=on?.3+Math.abs(Math.sin(t/80))*.8:.25;
+    p.h.rotation.x=on?Math.sin(t/180)*.07:0;
+    p.arms[k?0:1].rotation.x=on?-.6+Math.sin(t/220)*.35:0;
+    p.g.position.y=Math.sin(t/600+k*2)*.015;
+    p.g.scale.setScalar(k===sp?1.08:.94);});
+  const a=rot+(sp?.14:-.14);
+  C.position.lerp(new THREE.Vector3(Math.sin(a)*dist,2.3,Math.cos(a)*dist),.05);C.lookAt(0,.8,0);
+  R.render(S,C);
+}
+function open3d(){
+  d=currentDialogue;i=0;me=-1;rot=0;shown=false;
+  try{
+    if(!R){R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));st.prepend(R.domElement);
+      const e=R.domElement;e.onpointerdown=v=>{px=v.clientX;e.setPointerCapture(v.pointerId)};
+      e.onpointermove=v=>{if(px!==null){rot=Math.max(-1,Math.min(1,rot-(v.clientX-px)/200));px=v.clientX}};
+      e.onpointerup=e.onpointercancel=()=>px=null;}
+    S=new THREE.Scene();C=new THREE.PerspectiveCamera(42,1,.1,50);C.position.set(0,4,10);
+    scenery();people=d.characters.slice(0,2).map(person);
+  }catch(e){alert3("جهازك أو المتصفح مش بيدعم 3D، كمّل في الوضع العادي");return;}
+  st.style.display="block";show();say(.95);raf=requestAnimationFrame(loop);
+}
+function alert3(m){go.textContent=m;}
+function close3d(){cancelAnimationFrame(raf);st.style.display="none";try{speechSynthesis.cancel()}catch(e){}}
+go.onclick=open3d;addEventListener("keydown",e=>{if(e.key==="Escape"&&st.style.display==="block")close3d();});$("x3").onclick=close3d;
+$("next3").onclick=()=>move(1);$("prev3").onclick=()=>move(-1);
+$("say3").onclick=()=>say(.95);$("slow3").onclick=()=>say(.6);
+$("role3").onclick=()=>{me=me+1>=people.length?-1:me+1;i=0;shown=false;talk=0;show();if(who(d.lines[0])!==me)say(.95);};
+const sync=()=>{const ok=(view.screen==="brief"||view.screen==="chat")&&!!window.THREE;go.style.display=ok?"block":"none";const h=$("app").querySelector("header");if(ok&&h&&h.nextElementSibling!==go)h.after(go);};
+new MutationObserver(sync).observe($("app"),{childList:true,subtree:true});sync();
+})();
+</script>
+<style>
+.w3{position:relative;height:62vh;min-height:360px;border-radius:20px;overflow:hidden;background:#0b1026}
+.w3 canvas{width:100%;height:100%;display:block;touch-action:none}
+.w3 .nav{position:absolute;bottom:10px;left:10px;right:10px;background:#171b2eee;border-radius:16px;padding:10px;display:flex;gap:8px;align-items:center;text-align:center}
+.w3 .nav>div{flex:1}
+.playbar{position:sticky;top:calc(54px + env(safe-area-inset-top,0px));display:flex;gap:6px;justify-content:center;background:#171b2ef2;border-radius:14px;padding:8px;margin-bottom:12px;z-index:6}
+.chat-bubble.playing{outline:2px solid #ffd166}
+.chat-bubble .ar,.ex .ar,#ar3{direction:rtl;text-align:right}
+#ar3{text-align:center!important}
+.spk{padding:2px!important}
+.tooltip{max-height:60vh;overflow:auto}
+.ex{border-top:1px solid #ffffff22;margin-top:6px;padding-top:6px}
+</style>
+<script>
+/* ===== استماع: سطر أو المحادثة كلها ===== */
+let seq=0;
+function say(t,rate,done){ // نفس صوت المسرح
+  try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=rate||.95;
+    const v=s.getVoices().find(v=>v.lang.startsWith("de"));if(v)u.voice=v;if(done){u.onend=done;}s.speak(u);}catch(e){}
+}
+speakDe=t=>{seq++;say(t);};
+function stopAll(){seq++;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".playing").forEach(b=>b.classList.remove("playing"));}
+function playAll(rate){
+  stopAll();const my=seq;
+  if(chatMode!=="all"){chatMode="all";render();}
+  const step=i=>{if(my!==seq||view.screen!=="chat")return;const bubbles=document.querySelectorAll("#chatcard .chat-bubble");bubbles.forEach(b=>b.classList.remove("playing"));
+    const l=currentDialogue.lines[i];if(!l)return;bubbles[i].classList.add("playing");bubbles[i].scrollIntoView({block:"nearest"});
+    say(l.text_de,rate,()=>setTimeout(()=>step(i+1),400));};
+  step(0);
+}
+const chat0=renderChat;
+renderChat=function(){
+  chat0();
+  app.querySelectorAll("#chatcard .chat-bubble").forEach((b,i)=>b.querySelector(".spk").insertAdjacentHTML("afterend",`<button class="spk" aria-label="اسمع ببطء" onclick="stopAll();say(currentDialogue.lines[${i}].text_de,.6)">🐢</button>`));
+  app.querySelector("#chatcard").insertAdjacentHTML("beforebegin",`<div class="playbar ar" dir="rtl"><button class="btn" onclick="playAll(.95)">▶ المحادثة كلها</button><button class="btn secondary" onclick="playAll(.6)">🐢 ببطء</button><button class="btn secondary" onclick="stopAll()">⏹ إيقاف</button></div>`);
+};
+const render0=render; let was="";
+render=function(){ if(was!==view.screen){stopAll();was=view.screen;} render0(); };
+
+/* ===== مثال وترجمته لكل كلمة ===== */
+const tok=t=>t.toLowerCase().split(/[\s.,!?…:;"()]+/);
+let EX;
+function example(w){
+  if(!EX){EX=[];
+    DIALOGUES_DATA.forEach(d=>{d.focusVocabulary.forEach(v=>EX.push([v.example_de,v.example_ar]));d.lines.forEach(l=>EX.push([l.text_de,l.text_ar]));});
+    Object.values(PCONV).concat(...Object.values(PCONV2)).forEach(c=>c.forEach(([,sp,ar])=>EX.push([sp.split(" // ")[0].split(" ~ ")[0].replace(/\{([^|}]+)\|[^}]*\}/g,"$1"),ar])));
+  }
+  const k=w.toLowerCase(),hit=EX.filter(e=>e[0]&&(k.includes(" ")?e[0].toLowerCase().includes(k):tok(e[0]).includes(k)));
+  return hit.sort((a,b)=>(a[0].split(" ").length<3)-(b[0].split(" ").length<3)||a[0].length-b[0].length)[0];
+}
+const exHtml=w=>{const e=example(w);return e?`<div class="ex"><div class="de">${e[0]} ${spk(e[0])}</div><div class="ar" dir="rtl" style="color:var(--muted)">${e[1]}</div></div>`:"";};
+const tip0=showTooltip;
+showTooltip=function(ev,word){
+  tip0(ev,word);const t=document.querySelector(".tooltip:last-of-type")||document.querySelector(".tooltip");
+  t.insertAdjacentHTML("beforeend",exHtml(word));
+  t.style.top=Math.max(8,Math.min(ev.clientY+16,innerHeight-t.offsetHeight-8))+"px";
+  seq++;say(word,.8);
+};
+
+/* ===== الرئيسية 3D ===== */
+let H={sel:null,pos:0,flat:false};
+const home0=renderHome;
+function stations(){const a=[];DIALOGUES_DATA.forEach((d,i)=>a.push(d,REVIEWS[i]));return a;}
+const open3=i=>!progress.lock||i===0||passed(stations()[i-1].id);
+function emo(t){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.font="96px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(t,64,70);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(1,1,1);return s;}
+function label(t){const c=document.createElement("canvas");c.width=512;c.height=96;const x=c.getContext("2d");
+  x.fillStyle="rgba(23,27,46,.92)";x.fillRect(0,8,512,80);x.fillStyle="#fff";x.direction="rtl";x.textAlign="center";x.textBaseline="middle";x.font="700 40px Cairo,sans-serif";x.fillText(t,256,50,490);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(2.2,.41,1);s.renderOrder=2;return s;}
+const at=i=>new THREE.Vector3(Math.sin(i*1.1)*1.2,0,-i*2.4);
+function build(){
+  const S=new THREE.Scene();S.background=new THREE.Color(0x0b1026);S.fog=new THREE.Fog(0x0b1026,8,20);
+  S.add(new THREE.HemisphereLight(0xffffff,0x303060,.95));
+  const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});
+  const add=(g,c,p,y)=>{const m=new THREE.Mesh(g,M(c));m.position.copy(p);m.position.y=y;S.add(m);return m;};
+  const list=stations(),pads=[];
+  list.forEach((o,i)=>{const p=at(i),ok=open3(i),col=!ok?0x3a3f55:o.review?0x8b5cf6:o.setting.themeColor,r=o.review?.55:.75;
+    const m=add(new THREE.CylinderGeometry(r,r+.12,.35,32),col,p,0);m.userData.i=i;pads.push(m);
+    const e=emo(o.review?o.emoji:o.setting.emoji);e.position.set(p.x,.9,p.z);S.add(e);
+    if(!ok||passed(o.id)){const b=emo(ok?"✅":"🔒");b.scale.set(.45,.45,1);b.position.set(p.x+.55,1.25,p.z);S.add(b);}
+    const n=label(o.title.ar);n.position.set(p.x,.12,p.z+.9);S.add(n);
+    for(let k=1;k<5&&i<list.length-1;k++)add(new THREE.SphereGeometry(.08,10,8),passed(o.id)?0x34d399:0x555b80,p.clone().lerp(at(i+1),k/5),0);
+    const side=p.x>0?-1:1,tx=p.clone();tx.x+=side*2.3;
+    add(new THREE.CylinderGeometry(.07,.1,.6,8),0x6b4a32,tx,.1);add(new THREE.ConeGeometry(.45,1,10),0x2f9e6e,tx,.85);
+  });
+  const hero=emo("🧍");S.add(hero);
+  return {S,pads,hero,list};
+}
+function pick(i){
+  const L=stations();H.sel=Math.max(0,Math.min(L.length-1,i));
+  const o=L[H.sel],ok=open3(H.sel),sc=progress.scores[o.id],el=document.getElementById("info3");
+  if(el)el.innerHTML=`<b>${o.title.ar}</b><div style="font-size:12px;color:var(--muted)">محطة ${H.sel+1}/${L.length}${sc!=null?" · "+sc+"%":""}</div><button class="btn" ${ok?"":"disabled"} onclick="${o.review?"openReview":"openDialogue"}('${o.id}')">${ok?"ادخل المحطة":"🔒 خلّص اللي قبلها"}</button>`;
+}
+let GL,CAM,raf3;
+renderHome=function(){
+  home0();cancelAnimationFrame(raf3);
+  const map=app.querySelector(".map");
+  if(!window.THREE)return;
+  map.insertAdjacentHTML("beforebegin",`<button class="btn secondary ar" dir="rtl" style="width:100%;margin-bottom:8px" onclick="H.flat=!H.flat;render()">${H.flat?"🌍 خريطة <bdi>3D</bdi>":"🗺️ الخريطة العادية"}</button>`);
+  if(H.flat)return;
+  try{if(!GL){GL=new THREE.WebGLRenderer({antialias:true});GL.setPixelRatio(Math.min(devicePixelRatio,2));CAM=new THREE.PerspectiveCamera(50,1,.1,60);}}catch(e){return;}
+  const box=document.createElement("div");box.className="w3";
+  box.innerHTML=`<div class="nav ar" dir="rtl"><button class="btn secondary" aria-label="المحطة السابقة" onclick="pick(H.sel-1)">→</button><div id="info3"></div><button class="btn secondary" aria-label="المحطة التالية" onclick="pick(H.sel+1)">←</button></div>`;
+  box.prepend(GL.domElement);map.replaceWith(box);
+  if(H.old)H.old.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});
+  const W=build();H.old=W.S;const cur=Math.max(0,W.list.findIndex(o=>!passed(o.id)));
+  if(H.sel===null){H.sel=H.pos=cur;} pick(H.sel);
+  let y=null,moved=0;const c=GL.domElement,ray=new THREE.Raycaster();
+  c.onpointerdown=e=>{y=e.clientY;moved=0;c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(y===null)return;const d=e.clientY-y;y=e.clientY;moved+=Math.abs(d);H.pos=Math.max(0,Math.min(W.list.length-1,H.pos+d/60));if(moved>8)pick(Math.round(H.pos));};
+  c.onpointercancel=()=>y=null;
+  c.onpointerup=e=>{y=null;if(moved>8){return;}const r=c.getBoundingClientRect();
+    ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},CAM);
+    const h=ray.intersectObjects(W.pads)[0];if(h)pick(h.object.userData.i);};
+  c.onwheel=e=>{e.preventDefault();pick(H.sel+Math.sign(e.deltaY));};
+  const loop=t=>{if(!c.isConnected)return;raf3=requestAnimationFrame(loop);
+    const w=box.clientWidth,h=box.clientHeight;GL.setSize(w,h,false);CAM.aspect=w/h;CAM.updateProjectionMatrix();
+    if(y===null)H.pos+=(H.sel-H.pos)*.08;
+    const p=at(H.pos);CAM.position.set(p.x*.5,4.2,p.z+5.5);CAM.lookAt(p.x*.6,-.3,p.z-1);
+    const s=at(H.sel);W.hero.position.set(s.x,1.85+Math.sin(t/300)*.08,s.z);
+    W.pads.forEach((m,i)=>m.position.y=i===H.sel?.15:0);
+    GL.render(W.S,CAM);};
+  raf3=requestAnimationFrame(loop);
+};
+render();
+</script>
+</body>
+</html>
